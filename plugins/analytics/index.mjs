@@ -28,7 +28,7 @@
  *     `contact` gives: a reflection bug in a beacon is a tenant's origin serving an attacker's
  *     text.
  */
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 
 /** The table this package owns. `app/admin/analytics.ts` reads it; both name it in one place. */
 const TABLE = 'p_analytics_event';
@@ -36,7 +36,12 @@ const TABLE = 'p_analytics_event';
 /** A request body over this is not a beacon: the host allows 16 KiB and a real one is ~300 B. */
 const BODY_MAX_BYTES = 4 * 1024;
 
-const KINDS = new Set(['pageview', 'click', 'engage', 'scroll']);
+/**
+ * The four kinds the tracker sends by itself, plus the two a page's own script may send through
+ * `window.skwaTrack` — the board's role scoper sends `tool_run` when a draft is rendered and
+ * `cta_click` when its one call to action is pressed. Everything else is refused as before.
+ */
+const KINDS = new Set(['pageview', 'click', 'engage', 'scroll', 'tool_run', 'cta_click']);
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
 const PATH_MAX = 400;
 const URL_MAX = 800;

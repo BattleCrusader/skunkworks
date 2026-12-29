@@ -152,4 +152,37 @@ test('T5. Global Privacy Control and an automated browser both send nothing', ()
   Object.defineProperty(automated.dom.window.navigator, 'webdriver', { configurable: true, value: true });
   automated.run();
   assert.deepEqual(automated.beacons, []);
+
+  // An opted-out browser gets no `skwaTrack` either: the whole file returned before it was set.
+  const gpcApi = (gpc.dom.window as unknown as { skwaTrack?: unknown }).skwaTrack;
+  const automatedApi = (automated.dom.window as unknown as { skwaTrack?: unknown }).skwaTrack;
+  assert.equal(gpcApi, undefined);
+  assert.equal(automatedApi, undefined);
+});
+
+test("T6. window.skwaTrack sends a page script's own event on the same visitor and session", () => {
+  const h = harness({ url: 'https://acme.test/tools/role-scoper' });
+  h.run();
+  const win = h.dom.window as unknown as {
+    skwaTrack?: (kind: string, extra?: Record<string, unknown>) => void;
+  };
+  assert.equal(typeof win.skwaTrack, 'function');
+  win.skwaTrack?.('tool_run', { t: 'ad-ops,analytics days=2 hours=16', tk: 'tool' });
+
+  const sent = h.beacons.find((b) => b.json.k === 'tool_run');
+  assert.ok(sent, 'no tool_run beacon was sent');
+  assert.equal(sent?.json.t, 'ad-ops,analytics days=2 hours=16');
+  assert.equal(sent?.json.tk, 'tool');
+  assert.equal(sent?.json.p, '/tools/role-scoper');
+  const pageview = h.beacons.find((b) => b.json.k === 'pageview');
+  assert.equal(sent?.json.sid, pageview?.json.sid, 'the same session as the pageview');
+  assert.equal(sent?.json.vid, pageview?.json.vid, 'the same visitor as the pageview');
+
+  // An empty kind is not an event; no extra field can ride in beyond the payload's own letters.
+  const before = h.beacons.length;
+  win.skwaTrack?.('', { t: 'x' });
+  assert.equal(h.beacons.length, before);
+  win.skwaTrack?.('cta_click', { t: 'Post the role', tu: 'https://acme.test/portal/register?role=advertiser', tk: 'internal' });
+  const cta = h.beacons.find((b) => b.json.k === 'cta_click');
+  assert.equal(cta?.json.tu, 'https://acme.test/portal/register?role=advertiser');
 });

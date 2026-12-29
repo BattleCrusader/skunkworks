@@ -539,6 +539,8 @@ test('RS-11. the script route answers 200 text/javascript and the result page lo
   assert.match(res.body, /data-role-scoper-result/, 'it reads the result marker');
   assert.match(res.body, /tool_run/);
   assert.match(res.body, /cta_click/);
+  assert.match(res.body, /window\.skwaTrack\('tool_run'/, 'the site analytics tracker gets the run');
+  assert.match(res.body, /window\.skwaTrack\('cta_click'/, 'the site analytics tracker gets the CTA press');
   assert.match(res.body, /data-role-scoper-cta/);
   assert.match(res.body, /data-role-scoper-copy/);
   assert.match(res.body, /navigator\.clipboard\.writeText/);

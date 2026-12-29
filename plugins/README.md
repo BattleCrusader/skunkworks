@@ -57,7 +57,9 @@ removes it from the shelf for tenants that have not installed it (installed copi
 | `blog` | 1.1.0 | `p_blog_post` | “Blog posts” | `GET /_plugin/blog/posts` | — |
 | `contact` | 2.1.0 | `p_contact_message`, `p_contact_digest` | “Messages” | `POST /_plugin/contact/submit` | `digest` |
 | `menu` | 1.0.0 | `p_menu_item` | menus | `GET /_plugin/menu/items` | — |
-| `analytics` | 1.0.3 | `p_analytics_event` | “Analytics events” | `POST /_plugin/analytics/collect` · `GET /_plugin/analytics/f/t.js` | — |
+| `analytics` | 1.0.4 | `p_analytics_event` | “Analytics events” | `POST /_plugin/analytics/collect` · `GET /_plugin/analytics/f/t.js` | — |
+
+`analytics` 1.0.4 accepts two more event kinds — `tool_run` and `cta_click` — which a same-origin page script reports through `window.skwaTrack(kind, extra)`, the function the tracker (`t.js`) exposes on the same visitor and session as its own beacons. The role scoper is the first sender: `tool_run` on a rendered draft advert (`ad-ops,analytics days=2 hours=16` as the target), `cta_click` on its one call to action. The host's Analytics screen counts both in its totals (`Tool runs`, `CTA clicks`). Under Global Privacy Control or an automated browser the tracker returns before defining `skwaTrack`, so nothing is sent.
 
 `analytics` 1.0.3 is the first package to declare `files[]`, and it is the reason the field exists.
 A page's CSP is `script-src 'self'` with no nonce (§10.5, C-12), so the only way a package can run

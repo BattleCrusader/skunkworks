@@ -29,6 +29,16 @@
  * The `dataLayer` push is the cron-reminder wedge's own shape:
  * `window.dataLayer = window.dataLayer || [];` then
  * `(window.gtag || function () { window.dataLayer.push(arguments); })('event', name, payload)`.
+ *
+ * ## The site's own table, not only the dataLayer
+ *
+ * The same two events also go through the analytics package's tracker (`window.skwaTrack`,
+ * defined by `/_plugin/analytics/f/t.js`, which runs first because it is a `defer` script in the
+ * head): `tool_run` carries `ad-ops,analytics days=2 hours=16` as its target, `cta_click` the
+ * CTA's own words and resolved URL. The collector accepts the two kinds (analytics 1.0.4) and
+ * writes them to `p_analytics_event`, so the admin Analytics screen counts them. `skwaTrack` is
+ * absent when the tracker opted out (GPC or an automated browser), and this script does nothing
+ * about that — an opted-out browser sends no first-party row either.
  */
 export const ROLE_SCOPER_JS = String.raw`(function () {
   'use strict';
@@ -49,11 +59,19 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
     var disciplines = (result.getAttribute('data-disciplines') || '').split(',').filter(function (value) {
       return value !== '';
     });
+    var days = Number(result.getAttribute('data-days'));
+    var hours = Number(result.getAttribute('data-hours'));
     track('tool_run', {
       disciplines: disciplines,
-      days: Number(result.getAttribute('data-days')),
-      hours: Number(result.getAttribute('data-hours'))
+      days: days,
+      hours: hours
     });
+    if (window.skwaTrack) {
+      window.skwaTrack('tool_run', {
+        t: (disciplines.join(',') + ' days=' + days + ' hours=' + hours).slice(0, 120),
+        tk: 'tool'
+      });
+    }
   }
 
   document.addEventListener('click', function (ev) {
@@ -61,6 +79,13 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
     var cta = target && target.closest ? target.closest('[data-role-scoper-cta]') : null;
     if (!cta) return;
     track('cta_click', {});
+    if (window.skwaTrack) {
+      window.skwaTrack('cta_click', {
+        t: (cta.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+        tu: cta.href ? String(cta.href).slice(0, 800) : '',
+        tk: 'internal'
+      });
+    }
   }, true);
 
   var copy = document.querySelector('[data-role-scoper-copy]');

@@ -267,7 +267,7 @@ Shipped packages (`plugins/` holds the sources):
 | `blog` | 1.1.0 | `p_blog_post` | Blog posts | `GET /_plugin/blog/posts` |
 | `contact` | 1.2.0 | `p_contact_message` | Messages | `POST /_plugin/contact/submit` |
 | `menu` | 1.0.0 | `p_menu_item` | menus | `GET /_plugin/menu/items` |
-| `analytics` | 1.0.3 | `p_analytics_event` | Analytics events | `POST /_plugin/analytics/collect` · `GET /_plugin/analytics/f/t.js` |
+| `analytics` | 1.0.4 | `p_analytics_event` | Analytics events | `POST /_plugin/analytics/collect` · `GET /_plugin/analytics/f/t.js` |
 
 Packing one:
 

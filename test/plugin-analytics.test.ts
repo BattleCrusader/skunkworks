@@ -243,6 +243,37 @@ test('A5b. an invalid or oversized body writes nothing', async () => {
   assert.equal(eventCount(), before);
 });
 
+test("A5c. the two kinds a page's own script sends are accepted and stored", async () => {
+  const before = eventCount();
+  // The role scoper reports a run and its one CTA through window.skwaTrack — the collector
+  // accepts exactly these two page-sent kinds (analytics 1.0.4) and stores their target fields.
+  assert.deepEqual(await collect(beacon({ k: 'tool_run', t: 'ad-ops,analytics days=2 hours=16', tk: 'tool' })), { ok: true });
+  assert.deepEqual(
+    await collect(
+      beacon({
+        k: 'cta_click',
+        t: 'Post the role with its hourly rate and days a week',
+        tu: 'https://acme.test/portal/register?role=advertiser',
+        tk: 'internal',
+      }),
+    ),
+    { ok: true },
+  );
+  assert.equal(eventCount(), before + 2);
+  const rows = read((db) =>
+    db
+      .prepare("SELECT kind, path, target, target_url, target_kind FROM p_analytics_event WHERE kind IN ('tool_run', 'cta_click') ORDER BY id")
+      .all() as Record<string, unknown>[],
+  );
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0]?.kind, 'tool_run');
+  assert.equal(rows[0]?.target, 'ad-ops,analytics days=2 hours=16');
+  assert.equal(rows[0]?.target_kind, 'tool');
+  assert.equal(rows[0]?.path, '/pricing');
+  assert.equal(rows[1]?.kind, 'cta_click');
+  assert.equal(rows[1]?.target_url, 'https://acme.test/portal/register?role=advertiser');
+});
+
 test('A6. paused refuses the write without failing the beacon', async () => {
   const db = openAdminWrite(siteDbFile(), 5000);
   try {
@@ -273,6 +304,9 @@ test('A7. the dashboard read model counts what was written', () => {
     assert.equal(report.installed, true);
     assert.equal(report.totals.pageviews, 3);
     assert.equal(report.totals.visitors, 1);
+    // The two page-sent kinds are in the totals the screen draws, not only in the table.
+    assert.equal(report.totals.toolRuns, 1);
+    assert.equal(report.totals.ctaClicks, 1);
     assert.equal(report.series.length, 1);
     assert.equal(report.series[0]?.pageviews, 3);
     assert.equal(report.topPages[0]?.path, '/pricing');

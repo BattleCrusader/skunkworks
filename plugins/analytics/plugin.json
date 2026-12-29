@@ -1,11 +1,11 @@
 {
   "id": "analytics",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "main": "index.mjs",
   "hooks": [
     "page.head"
   ],
-  "description": "First-party site analytics: pageviews, which links and buttons people press, where they came from, whether they come back, and how long a page held them. One owned table of events, a public POST /_plugin/analytics/collect that validates and stamps every row server-side, and one same-origin script the page loads. No cookies: a visitor is a random value this browser keeps in localStorage, and an address is never stored. The dashboard is the host's Analytics screen, which reads this table; this package owns the data and draws no markup.",
+  "description": "First-party site analytics: pageviews, which links and buttons people press, where they came from, whether they come back, and how long a page held them, plus the two kinds a page's own script may send through window.skwaTrack (tool_run, cta_click). One owned table of events, a public POST /_plugin/analytics/collect that validates and stamps every row server-side, and one same-origin script the page loads. No cookies: a visitor is a random value this browser keeps in localStorage, and an address is never stored. The dashboard is the host's Analytics screen, which reads this table; this package owns the data and draws no markup.",
   "capabilities": [
     "store.insert",
     "store.delete",

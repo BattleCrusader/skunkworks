@@ -37,6 +37,10 @@ export interface AnalyticsTotals {
   visitors: number;
   sessions: number;
   clicks: number;
+  /** `tool_run` events — a page's own tool reported a run (the role scoper's draft advert). */
+  toolRuns: number;
+  /** `cta_click` events — a tracked call to action was pressed (the role scoper's one CTA). */
+  ctaClicks: number;
   /** Mean `dwell_ms` of an engage event, in seconds. `null` when nothing reported one. */
   secondsPerPage: number | null;
   /** Sessions that saw exactly one page. `null` when there were no sessions. */
@@ -128,6 +132,8 @@ const EMPTY_TOTALS: AnalyticsTotals = {
   visitors: 0,
   sessions: 0,
   clicks: 0,
+  toolRuns: 0,
+  ctaClicks: 0,
   secondsPerPage: null,
   bounceRate: null,
   pagesPerSession: null,
@@ -204,14 +210,26 @@ export function readAnalytics(db: Database.Database, opts: { days: AnalyticsRang
             SUM(kind = 'pageview') AS pv,
             COUNT(DISTINCT CASE WHEN kind = 'pageview' THEN visitor END) AS uv,
             COUNT(DISTINCT CASE WHEN kind = 'pageview' THEN session END) AS sess,
-            SUM(kind = 'click') AS clicks
+            SUM(kind = 'click') AS clicks,
+            SUM(kind = 'tool_run') AS tools,
+            SUM(kind = 'cta_click') AS ctas
        FROM "${t}" WHERE day >= ? AND day <= ? GROUP BY day ORDER BY day`,
     from,
     to,
-  ).map((r) => ({ day: String(r.day), pageviews: num(r.pv), visitors: num(r.uv), sessions: num(r.sess), clicks: num(r.clicks) }));
+  ).map((r) => ({
+    day: String(r.day),
+    pageviews: num(r.pv),
+    visitors: num(r.uv),
+    sessions: num(r.sess),
+    clicks: num(r.clicks),
+    toolRuns: num(r.tools),
+    ctaClicks: num(r.ctas),
+  }));
 
   const pageviews = series.reduce((sum, p) => sum + p.pageviews, 0);
   const clicks = series.reduce((sum, p) => sum + p.clicks, 0);
+  const toolRuns = series.reduce((sum, p) => sum + p.toolRuns, 0);
+  const ctaClicks = series.reduce((sum, p) => sum + p.ctaClicks, 0);
   // Distinct across the window, not the sum of daily distincts: a visitor who came back on three
   // days is one visitor. The daily numbers are the chart's; this is the KPI's.
   const distinct = one(
@@ -241,6 +259,8 @@ export function readAnalytics(db: Database.Database, opts: { days: AnalyticsRang
     visitors,
     sessions,
     clicks,
+    toolRuns,
+    ctaClicks,
     secondsPerPage: dwell === null ? null : Math.round(dwell / 100) / 10,
     bounceRate: sessions === 0 ? null : num(bounceRow?.n) / sessions,
     pagesPerSession: sessions === 0 ? null : Math.round((pageviews / sessions) * 100) / 100,

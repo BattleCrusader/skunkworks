@@ -7,8 +7,9 @@
  * for a cookie that does not exist, and nothing for an ad blocker's list to match on.
  *
  * What is measured: a pageview per load, presses on links and buttons, how far down a page was
- * read, and how long it was in front of someone. What is *not* measured: keystrokes, form values,
- * clipboard, scroll content, or anything typed anywhere.
+ * read, and how long it was in front of someone — plus whatever a same-origin script on the page
+ * reports through `window.skwaTrack` (the role scoper's `tool_run` and `cta_click`). What is
+ * *not* measured: keystrokes, form values, clipboard, scroll content, or anything typed anywhere.
  *
  * Honoured signals: `navigator.globalPrivacyControl` (a legal opt-out in several jurisdictions)
  * and `navigator.webdriver` (an automated browser is not a visitor). An operator who wants a
@@ -180,6 +181,18 @@
     send(payload);
     store('s', 'skwa_t', String(now()));
   }
+
+  // ---------------------------------------------------------------- a page's own event
+  //
+  // A same-origin script on the page may report an event of its own through the same visitor,
+  // session and send path as everything else — the board's role scoper sends `tool_run` when a
+  // draft is rendered and `cta_click` when its one call to action is pressed. The collector
+  // refuses a kind it does not know, so this is a door and not a hole; and the two opt-outs at
+  // the top of this file have already returned, so an opted-out browser never gets the function.
+  window.skwaTrack = function (kind, extra) {
+    if (typeof kind !== 'string' || kind === '') return;
+    track(kind, extra && typeof extra === 'object' ? extra : {});
+  };
 
   // ---------------------------------------------------------------- a pageview
   //

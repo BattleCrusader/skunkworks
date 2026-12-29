@@ -294,6 +294,8 @@ ${notInstalled(base)}`,
       ${kpi('Pages per session', totals.pagesPerSession === null ? '—' : totals.pagesPerSession.toFixed(2), 'How deep a visit goes.')}
       ${kpi('Time on page', duration(totals.secondsPerPage), 'Average, from the last event a page sent.')}
       ${kpi('Bounced', pct(totals.bounceRate), 'Sessions that saw one page only.')}
+      ${kpi('Tool runs', num(totals.toolRuns), 'A tool on the site reported a run (tool_run).')}
+      ${kpi('CTA clicks', num(totals.ctaClicks), 'A tracked call to action was pressed (cta_click).')}
     </div>
 
     <div class="card card--padded"><h2>Traffic</h2>${trendChart(report)}</div>
