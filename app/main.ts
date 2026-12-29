@@ -89,6 +89,20 @@ import {
   pageNumber,
 } from './render/public-jobs.ts';
 import { CORE_PUBLIC_ROUTES, jobsBoardEnabled } from './render/public-routes.ts';
+import {
+  ROLE_SCOPER_MAX_RUNS,
+  ROLE_SCOPER_PATH,
+  ROLE_SCOPER_SCRIPT_PATH,
+  RoleScoperLimiter,
+  rateLimitedResult,
+  readRoleScoper,
+  roleScoperBody,
+  roleScoperSeo,
+  roleScoperTitle,
+  type RoleScoperQuery,
+  type RoleScoperResult,
+} from './render/role-scoper.ts';
+import { ROLE_SCOPER_JS } from './render/role-scoper-client.ts';
 import { collectSitemapEntries } from './render/sitemap.ts';
 import { IndexNow } from './indexnow/indexnow.ts';
 import { NULL_TRANSPORT, Outbox } from './mail/outbox.ts';
@@ -153,6 +167,11 @@ export interface AppHandle {
    * POST a publish started (`whenIdle()`) without that wait existing in the request path.
    */
   indexNow: IndexNow;
+  /**
+   * The Role scoper's per-IP run counter (20 an hour). Exposed so a gate can exercise the 429 and
+   * clear the counter afterwards without poisoning the next request from 127.0.0.1.
+   */
+  roleScoperLimiter: RoleScoperLimiter;
   close(): Promise<void>;
 }
 
@@ -665,7 +684,9 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
    * read connection for the nav they are about to load.
    */
   function sitePageExists(db: Database.Database | null, tenantKey: string, candidate: string): boolean {
-    if (isPublicJobsPath(candidate)) {
+    // `/tools/role-scoper` is the job board's free tool: a site without the board has no scoper,
+    // so a menu entry pointing at it must be refused for the same reason `/jobs` is.
+    if (isPublicJobsPath(candidate) || candidate === ROLE_SCOPER_PATH) {
       // No handle, no proof the tenant has a board: the menu item is dropped rather than pointed at
       // a 404. Every render path holds a handle; the portal adapter opens one for the question.
       return db === null ? false : jobsBoardEnabled(db, tenantKey, env.emailMode);
@@ -885,6 +906,20 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
       .header('cache-control', 'public, max-age=0, must-revalidate')
       .header('etag', tag)
       .send(NAV_PILOT_JS);
+  });
+
+  /**
+   * The Role scoper's own script: one file, served the same way as the pilot above — an ETag and
+   * `must-revalidate` rather than an immutable name, because the URL cannot carry its own hash.
+   * Tenant-agnostic (it holds behaviour and no data), so a cached copy is right for every host.
+   */
+  app.get(ROLE_SCOPER_SCRIPT_PATH, async (_req: FastifyRequest, reply: FastifyReply) => {
+    const tag = `"${createHash('sha256').update(ROLE_SCOPER_JS).digest('hex').slice(0, 32)}"`;
+    reply
+      .type('text/javascript; charset=utf-8')
+      .header('cache-control', 'public, max-age=0, must-revalidate')
+      .header('etag', tag)
+      .send(ROLE_SCOPER_JS);
   });
 
   /**
@@ -1545,6 +1580,13 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
   interface RenderOptions extends ServeOptions {
     /** O-29: a preview reads a draft and is `noindex`; nothing else about the document differs. */
     preview: boolean;
+    /**
+     * The status the document is sent with. A page is a 200 unless its route says otherwise; the
+     * Role scoper's rate limit is the site's own page answering 429. Astro's node writer builds its
+     * own 200 `Response`, so the status is rewritten on the hijacked socket here — the one place a
+     * page's status can differ while the document is still the site's own shell.
+     */
+    status?: number;
   }
 
   /**
@@ -1722,6 +1764,17 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
     // crawler that reads only headers must still be told.
     else if (pageNoindex) reply.raw.setHeader(ROBOTS_HEADER, PAGE_ROBOTS_VALUE);
     reply.hijack();
+    if (opts.status !== undefined && opts.status !== 200) {
+      // `writeResponse` (astro/app/node) calls `destination.writeHead(<the Response's status>,
+      // headers)`. Dropping that first argument and writing `opts.status` instead is what lets a
+      // refused run (429) still be the site's own page rather than a second, chrome-less document.
+      const raw = reply.raw;
+      const writeHead = raw.writeHead.bind(raw) as (statusCode: number, ...rest: unknown[]) => unknown;
+      (raw as unknown as { writeHead: (...args: unknown[]) => unknown }).writeHead = (
+        _status: unknown,
+        ...rest: unknown[]
+      ): unknown => writeHead(opts.status as number, ...rest);
+    }
     // S8s: the page's own CSS is a file, named by its bytes. The shell links it after the site
     // sheet, so a page's rules win at equal specificity and nothing is inlined — the policy's
     // `style-src 'self'` blocks an inline `<style>` and always did (E-41).
@@ -1829,6 +1882,59 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
       updatedAt: new Date().toISOString(),
     };
     await renderPage(req, reply, ctx, db, record, { preview: false });
+  });
+
+  // --- the Role scoper: a free tool on the board's own host ---------------------------------
+  //
+  // `GET /tools/role-scoper` is the board's free tool: a visitor describes the work in four fields
+  // and the page comes back with a draft advert in the advert's own field set. It is host-drawn
+  // code like `/jobs` — a `PageRecord` synthesised per request from the query string and handed to
+  // `renderPage`, so the shell, the header, the footer, `/theme.css` and the CSP are the site's.
+  // Nothing is read from a table and nothing is written: the only state is the per-IP run counter.
+  //
+  // The board gate is `jobsBoardEnabled`, the same predicate `/jobs` and the sitemap ask: a site
+  // without the `jobboard` package has no scoper and answers its ordinary 404.
+  //
+  // A "run" is a request that carries a query string. A bare page view (and a crawler following
+  // the sitemap) is not counted; 20 runs an hour from one address earn the 429 and its sentence.
+  const roleScoperLimiter = new RoleScoperLimiter();
+  app.get(ROLE_SCOPER_PATH, async (req: FastifyRequest, reply: FastifyReply) => {
+    const ctx = resolveRequest(req);
+    const db = getSiteDb(ctx.tenant);
+    if (!jobsBoardEnabled(db, ctx.tenant.key, env.emailMode)) throw pageMiss();
+    const query = (req.query ?? {}) as RoleScoperQuery;
+    let result: RoleScoperResult;
+    let status = 200;
+    if (req.url.includes('?')) {
+      // A keyed hash, not the address: the counter holds a pseudonym and nothing else.
+      const key = clientHash(env.ipHashKey, req.ip ?? req.socket.remoteAddress ?? '');
+      if (roleScoperLimiter.count(key) >= ROLE_SCOPER_MAX_RUNS) {
+        result = rateLimitedResult(query);
+        status = 429;
+      } else {
+        roleScoperLimiter.hit(key);
+        result = readRoleScoper(query);
+      }
+    } else {
+      // A bare page view is not a run: it costs nothing and is never counted.
+      result = readRoleScoper(query);
+    }
+    const siteName = loadChrome(db).title;
+    const record: PageRecord = {
+      id: 0,
+      path: ROLE_SCOPER_PATH,
+      title: roleScoperTitle(siteName),
+      status: 'published',
+      template: 'page',
+      bodyHtml: roleScoperBody(result),
+      bodyCss: '',
+      seoJson: JSON.stringify(roleScoperSeo(originFromHost(req.headers.host))),
+      updatedAt: new Date().toISOString(),
+    };
+    await renderPage(req, reply, ctx, db, record, {
+      preview: false,
+      ...(status === 200 ? {} : { status }),
+    });
   });
 
   // --- site search ---------------------------------------------------------------------------
@@ -2045,7 +2151,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
     }
   }
 
-  return { app, env, tenants, admin, sources, seals, plugins, watermark: plane.watermark, indexNow, close };
+  return { app, env, tenants, admin, sources, seals, plugins, watermark: plane.watermark, indexNow, roleScoperLimiter, close };
 }
 
 function pathnameOf(url: string): string {

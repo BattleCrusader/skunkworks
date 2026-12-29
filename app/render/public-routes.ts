@@ -36,6 +36,7 @@ import type Database from 'better-sqlite3';
 
 import { advertReader } from '../accounts/jobs.ts';
 import { JOBS_MAX_PAGE, JOBS_PAGE_SIZE, JOBS_PATH } from './public-jobs.ts';
+import { ROLE_SCOPER_PATH } from './role-scoper.ts';
 
 /** The one `emailMode` union the advert reader accepts, spelled once. */
 type EmailMode = 'off' | 'smtp';
@@ -103,8 +104,21 @@ const jobsRoute: CorePublicRoute = {
   },
 };
 
+/**
+ * The Role scoper: the board's free tool. One URL and no rows beneath it — the page is computed
+ * from the query string and nothing is stored, so `details` is empty. It exists only where the
+ * board does (`jobsBoardEnabled`, the same predicate that gates the route), because a scoper that
+ * drafts an advert for a board a site does not have is a page pointing at nothing.
+ */
+const roleScoperRoute: CorePublicRoute = {
+  path: ROLE_SCOPER_PATH,
+  sitemap: true,
+  enabled: jobsBoardEnabled,
+  details: () => [],
+};
+
 /** Every host-served public route. The router and the sitemap both read this. */
-export const CORE_PUBLIC_ROUTES: readonly CorePublicRoute[] = [jobsRoute];
+export const CORE_PUBLIC_ROUTES: readonly CorePublicRoute[] = [jobsRoute, roleScoperRoute];
 
 /**
  * The sitemap's paths from the core routes: for each route this tenant actually has, the index

@@ -2,7 +2,7 @@
   "schema": 1,
   "multiplier": 4,
   "staleCheckFloorMs": 3000,
-  "box": "Francoiss-Mac-mini.local darwin 24.6.0 arm64, 8 cpus, 16 GiB, node v22.23.1, docker 29.9.2/2cpu/1014304768B",
+  "box": "Francoiss-Mac-mini.local darwin 27.2.0 arm64, 8 cpus, 16 GiB, node v22.23.1, docker 29.9.2/2cpu/1537007616B",
   "measurements": [
     {
       "file": "test/first-boot-tls.test.ts",
@@ -1563,6 +1563,25 @@
       ]
     },
     {
+      "file": "test/role-scoper.test.ts",
+      "worstIdleMs": 880,
+      "measuredOn": "2026-12-29",
+      "load1m": 6.11,
+      "box": "Francoiss-Mac-mini.local darwin 27.2.0 arm64, 8 cpus, 16 GiB, node v22.23.1, docker 29.9.2/2cpu/1537007616B",
+      "sha256": "c03c81db6339b60e03da47f5620ddd8c1f7c38375f4f93433395484fe7f2e76a",
+      "runs": [
+        {
+          "ms": 880,
+          "at": "2026-12-29T10:50:07.886Z",
+          "load1mBefore": 6.11,
+          "load1mAfter": 6.11,
+          "idle": true,
+          "exitCode": 0,
+          "tests": 13
+        }
+      ]
+    },
+    {
       "file": "test/login-ambiguity.test.ts",
       "worstIdleMs": 867,
       "measuredOn": "2026-10-21",
@@ -2858,5 +2877,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-11-24T06:49:03.817Z"
+  "updatedAt": "2026-12-29T10:50:08.189Z"
 }
