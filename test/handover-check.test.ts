@@ -158,7 +158,6 @@ interface ClientHarness {
   dom: JSDOM;
   window: JSDOM['window'];
   run(): void;
-  dataLayer(): unknown[][];
   skwa: { name: string; payload: unknown }[];
   copied: string[];
 }
@@ -192,10 +191,6 @@ function clientHarness(mainHtml: string, query = ''): ClientHarness {
     copied,
     run(): void {
       window.eval(HANDOVER_CHECK_JS);
-    },
-    dataLayer(): unknown[][] {
-      const raw = (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [];
-      return raw.map((entry) => Array.from(entry as ArrayLike<unknown>));
     },
   };
 }
@@ -423,7 +418,7 @@ test('HC-5. the script route answers 200 text/javascript with an ETag, and the p
   assert.match(String(res.headers['content-type'] ?? ''), /^text\/javascript; charset=utf-8$/);
   assert.equal(res.headers['cache-control'], 'public, max-age=0, must-revalidate');
   assert.match(String(res.headers['etag'] ?? ''), /^"[0-9a-f]{32}"$/);
-  assert.match(res.body, /window\.dataLayer = window\.dataLayer \|\| \[\];/, 'the GA4-shaped dataLayer');
+  assert.ok(!res.body.includes('dataLayer'), 'no third-party dataLayer push');
   assert.match(res.body, /data-handover-check-result/, 'it reads the result marker');
   assert.match(res.body, /tool_run/);
   assert.match(res.body, /cta_click/);
@@ -700,11 +695,7 @@ test('HC-12. ?a= restores the answers and renders the worked result — exact sc
     assert.equal(h.window.location.search, '?a=1221222202', 'the address carries the ten digits');
     assert.equal(band.getAttribute('data-handover-check-counted'), '1');
 
-    const layer = h.dataLayer();
-    const runs = layer.filter((entry) => entry[1] === 'tool_run');
-    assert.equal(runs.length, 1, 'one tool_run pushed');
-    assert.deepEqual(plain(runs[0]![2]), { tool: 'handover-check' });
-    assert.ok(!JSON.stringify(layer).includes('1221222202'), 'no answer digits in the dataLayer payload');
+    assert.ok(!JSON.stringify(h.skwa).includes('1221222202'), 'no answer digits in the tracker payload');
     assert.deepEqual(
       plain(h.skwa.filter((call) => call.name === 'tool_run')),
       [{ name: 'tool_run', payload: { t: 'handover-check:auditable', tk: 'tool' } }],
@@ -715,9 +706,7 @@ test('HC-12. ?a= restores the answers and renders the worked result — exact sc
     const cta = doc.querySelector('[data-handover-check-cta]') as HTMLAnchorElement;
     cta.addEventListener('click', (event) => event.preventDefault());
     cta.click();
-    const ctaRuns = h.dataLayer().filter((entry) => entry[1] === 'cta_click');
-    assert.equal(ctaRuns.length, 1, 'one cta_click pushed');
-    assert.deepEqual(plain(ctaRuns[0]![2]), {});
+    assert.equal(h.skwa.filter((call) => call.name === 'cta_click').length, 1, 'one cta_click reported');
     assert.deepEqual(
       plain(h.skwa.filter((call) => call.name === 'cta_click')),
       [
@@ -786,7 +775,7 @@ test('HC-13. an unanswered question blocks scoring: exact alert, invalid fieldse
     assert.equal(doc.querySelector('[data-handover-check-result]')?.hasAttribute('hidden'), true, 'no result is shown');
     assert.equal((doc.getElementById('check') as HTMLElement).hidden, false, 'the sheet stays');
     assert.equal(h.window.location.search, '', 'no ?a= is written on an incomplete form');
-    assert.equal(h.dataLayer().filter((entry) => entry[1] === 'tool_run').length, 0, 'no tool_run for an incomplete form');
+    assert.equal(h.skwa.filter((call) => call.name === 'tool_run').length, 0, 'no tool_run for an incomplete form');
 
     // Two unanswered: two alerts, in question order, before the strip.
     radio(h.window, 1, 1).checked = false;
@@ -813,7 +802,7 @@ test('HC-13. an unanswered question blocks scoring: exact alert, invalid fieldse
       'The missing property is Auditable.',
     );
     assert.equal(h.window.location.search, '?a=1221222202');
-    assert.equal(h.dataLayer().filter((entry) => entry[1] === 'tool_run').length, 1, 'one tool_run on the rendered result');
+    assert.equal(h.skwa.filter((call) => call.name === 'tool_run').length, 1, 'one tool_run on the rendered result');
   } finally {
     h.dom.window.close();
   }
@@ -936,19 +925,18 @@ test('HC-16. a second execution on the same DOM re-wires and never double-counts
   try {
     h.run();
     const doc = h.window.document;
-    assert.equal(h.dataLayer().filter((entry) => entry[1] === 'tool_run').length, 1);
+    assert.equal(h.skwa.filter((call) => call.name === 'tool_run').length, 1);
 
     // A re-run of the script on the same DOM (not a swap): no second tool_run, no second listener.
     h.run();
     h.run();
-    assert.equal(h.dataLayer().filter((entry) => entry[1] === 'tool_run').length, 1, 'tool_run fires once per result');
+    assert.equal(h.skwa.filter((call) => call.name === 'tool_run').length, 1, 'tool_run fires once per result');
 
     const cta = doc.querySelector('[data-handover-check-cta]') as HTMLAnchorElement;
     cta.addEventListener('click', (event) => event.preventDefault());
     cta.click();
     cta.click();
-    assert.equal(h.dataLayer().filter((entry) => entry[1] === 'cta_click').length, 2, 'one listener, one event per click');
-    assert.equal(h.skwa.filter((call) => call.name === 'cta_click').length, 2);
+    assert.equal(h.skwa.filter((call) => call.name === 'cta_click').length, 2, 'one listener, one event per click');
 
     // The copy button still works after the re-runs (wired once, not zero times).
     const copy = doc.querySelector('[data-handover-check-copy]') as HTMLButtonElement;

@@ -29,25 +29,16 @@
  *     — passing the existing history state through, so the nav pilot's `{skw: 1, y}` survives and
  *     Back/Forward still swaps to (and renders) the result;
  *   - restores a valid `?a=` on load: checks the matching radios and renders the same result;
- *   - pushes `tool_run` once per rendered result (`{ tool: 'handover-check' }` on the dataLayer;
- *     `skwaTrack('tool_run', { t: 'handover-check:<missing-key>', tk: 'tool' })` — never the ten
+ *   - reports `tool_run` once per rendered result through the site's own tracker
+ *     (`skwaTrack('tool_run', { t: 'handover-check:<missing-key>', tk: 'tool' })` — never the ten
  *     answer digits), guarded with a data attribute on the result band;
- *   - a click on `[data-handover-check-cta]` pushes `cta_click` (`{}` on the dataLayer; the CTA's
- *     own words and resolved URL on `skwaTrack`);
+ *   - a click on `[data-handover-check-cta]` reports `cta_click` through `skwaTrack` (the CTA's
+ *     own words and resolved URL);
  *   - the `Copy the summary` button copies the `<pre id="summary">` text and reads `Copied.` for
  *     about two seconds; without a clipboard it selects the text instead.
  */
 export const HANDOVER_CHECK_JS = String.raw`(function () {
   'use strict';
-
-  window.dataLayer = window.dataLayer || [];
-  var push = window.gtag || function () {
-    window.dataLayer.push(arguments);
-  };
-
-  function track(name, payload) {
-    push('event', name, payload || {});
-  }
 
   var PROPERTIES = [
     { key: 'measured', name: 'Measured', definition: 'You can tell whether the system works, and get back to a version that did.' },
@@ -214,7 +205,6 @@ export const HANDOVER_CHECK_JS = String.raw`(function () {
 
     if (band.getAttribute('data-handover-check-counted') !== '1') {
       band.setAttribute('data-handover-check-counted', '1');
-      track('tool_run', { tool: 'handover-check' });
       if (typeof window.skwaTrack === 'function') {
         window.skwaTrack('tool_run', { t: 'handover-check:' + result.missingKey, tk: 'tool' });
       }
@@ -323,7 +313,6 @@ export const HANDOVER_CHECK_JS = String.raw`(function () {
       var target = ev.target;
       var cta = target && target.closest ? target.closest('[data-handover-check-cta]') : null;
       if (!cta) return;
-      track('cta_click', {});
       if (typeof window.skwaTrack === 'function') {
         window.skwaTrack('cta_click', {
           t: (cta.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),

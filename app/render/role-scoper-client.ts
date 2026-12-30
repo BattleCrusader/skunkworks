@@ -10,11 +10,10 @@
  *
  * ## What it does, and nothing else
  *
- *   - a rendered result (`[data-role-scoper-result]`) pushes a GA4-shaped `tool_run` event with the
- *     disciplines, days and hours from the result's data attributes — the measurement is the run,
- *     which is what the wedge counts;
- *   - a click on `[data-role-scoper-cta]` (one document-level capture listener) pushes
- *     `cta_click`, `{}`;
+ *   - a rendered result (`[data-role-scoper-result]`) reports a `tool_run` event through the site's
+ *     own tracker (`window.skwaTrack`) with the disciplines, days and hours from the result's data
+ *     attributes — the measurement is the run, which is what the wedge counts;
+ *   - a click on `[data-role-scoper-cta]` (one document-level capture listener) reports `cta_click`;
  *   - the `Copy the summary` button (`[data-role-scoper-copy]`) copies the `<pre>` with
  *     `navigator.clipboard.writeText` and reads `Copied.` for about two seconds.
  *
@@ -27,31 +26,19 @@
  * The one guard that must not stop the file now is the document-level click listener: it binds
  * **once** (`window.__skwRoleScoperLoaded`). A plain load behaves exactly as before.
  *
- * The `dataLayer` push is the cron-reminder wedge's own shape:
- * `window.dataLayer = window.dataLayer || [];` then
- * `(window.gtag || function () { window.dataLayer.push(arguments); })('event', name, payload)`.
+ * ## The site's own table
  *
- * ## The site's own table, not only the dataLayer
- *
- * The same two events also go through the analytics package's tracker (`window.skwaTrack`,
- * defined by `/_plugin/analytics/f/t.js`, which runs first because it is a `defer` script in the
- * head): `tool_run` carries `ad-ops,analytics days=2 hours=16` as its target, `cta_click` the
- * CTA's own words and resolved URL. The collector accepts the two kinds (analytics 1.0.4) and
+ * The two events go through the analytics package's tracker (`window.skwaTrack`, defined by
+ * `/_plugin/analytics/f/t.js`, which runs first because it is a `defer` script in the head):
+ * `tool_run` carries `ad-ops,analytics days=2 hours=16` as its target, `cta_click` the CTA's own
+ * words and resolved URL. There is no third-party tag — the site's own `p_analytics_event` table
+ * is the measurement. The collector accepts the two kinds (analytics 1.0.4) and
  * writes them to `p_analytics_event`, so the admin Analytics screen counts them. `skwaTrack` is
  * absent when the tracker opted out (GPC or an automated browser), and this script does nothing
  * about that — an opted-out browser sends no first-party row either.
  */
 export const ROLE_SCOPER_JS = String.raw`(function () {
   'use strict';
-
-  window.dataLayer = window.dataLayer || [];
-  var push = window.gtag || function () {
-    window.dataLayer.push(arguments);
-  };
-
-  function track(name, payload) {
-    push('event', name, payload || {});
-  }
 
   // DOM wiring runs on every execution: the nav pilot replaces <main> and re-creates this
   // script, so an early return here would leave the swapped-in page dead. Each element is
@@ -64,11 +51,6 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
     });
     var days = Number(result.getAttribute('data-days'));
     var hours = Number(result.getAttribute('data-hours'));
-    track('tool_run', {
-      disciplines: disciplines,
-      days: days,
-      hours: hours
-    });
     if (typeof window.skwaTrack === 'function') {
       window.skwaTrack('tool_run', {
         t: (disciplines.join(',') + ' days=' + days + ' hours=' + hours).slice(0, 120),
@@ -103,7 +85,6 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
       var target = ev.target;
       var cta = target && target.closest ? target.closest('[data-role-scoper-cta]') : null;
       if (!cta) return;
-      track('cta_click', {});
       if (typeof window.skwaTrack === 'function') {
         window.skwaTrack('cta_click', {
           t: (cta.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),

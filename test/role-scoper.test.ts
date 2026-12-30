@@ -535,7 +535,7 @@ test('RS-11. the script route answers 200 text/javascript and the result page lo
   assert.match(String(res.headers['content-type'] ?? ''), /^text\/javascript; charset=utf-8$/);
   assert.equal(res.headers['cache-control'], 'public, max-age=0, must-revalidate');
   assert.match(String(res.headers['etag'] ?? ''), /^"[0-9a-f]{32}"$/);
-  assert.match(res.body, /window\.dataLayer = window\.dataLayer \|\| \[\];/, 'the GA4-shaped dataLayer');
+  assert.ok(!res.body.includes('dataLayer'), 'no third-party dataLayer push');
   assert.match(res.body, /data-role-scoper-result/, 'it reads the result marker');
   assert.match(res.body, /tool_run/);
   assert.match(res.body, /cta_click/);
