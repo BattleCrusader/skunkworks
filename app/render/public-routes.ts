@@ -36,6 +36,7 @@ import type Database from 'better-sqlite3';
 
 import { advertReader } from '../accounts/jobs.ts';
 import { JOBS_MAX_PAGE, JOBS_PAGE_SIZE, JOBS_PATH } from './public-jobs.ts';
+import { HANDOVER_CHECK_PATH, handoverCheckEnabled } from './handover-check.ts';
 import { ROLE_SCOPER_PATH } from './role-scoper.ts';
 
 /** The one `emailMode` union the advert reader accepts, spelled once. */
@@ -117,8 +118,20 @@ const roleScoperRoute: CorePublicRoute = {
   details: () => [],
 };
 
+/**
+ * The Handover risk check: a free tool with one URL and no rows beneath it. It exists on a tenant
+ * only while `cms_settings.tools.handover_check` is `true` — the same predicate that gates the
+ * route and `sitePageExists`, so the router, the sitemap and the site menu cannot disagree.
+ */
+const handoverCheckRoute: CorePublicRoute = {
+  path: HANDOVER_CHECK_PATH,
+  sitemap: true,
+  enabled: (db) => handoverCheckEnabled(db),
+  details: () => [],
+};
+
 /** Every host-served public route. The router and the sitemap both read this. */
-export const CORE_PUBLIC_ROUTES: readonly CorePublicRoute[] = [jobsRoute, roleScoperRoute];
+export const CORE_PUBLIC_ROUTES: readonly CorePublicRoute[] = [jobsRoute, roleScoperRoute, handoverCheckRoute];
 
 /**
  * The sitemap's paths from the core routes: for each route this tenant actually has, the index

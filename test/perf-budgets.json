@@ -494,6 +494,25 @@
       ]
     },
     {
+      "file": "test/handover-check.test.ts",
+      "worstIdleMs": 2193,
+      "measuredOn": "2026-12-30",
+      "load1m": 2.79,
+      "box": "Francoiss-Mac-mini.local darwin 27.2.0 arm64, 8 cpus, 16 GiB, node v22.23.1, docker 29.9.2/2cpu/1537007616B",
+      "sha256": "8fd71b736f3c0dc138af947437082a6532150d50570e68a675837488360ebe21",
+      "runs": [
+        {
+          "ms": 2193,
+          "at": "2026-12-29T23:44:34.377Z",
+          "load1mBefore": 2.79,
+          "load1mAfter": 2.79,
+          "idle": true,
+          "exitCode": 0,
+          "tests": 16
+        }
+      ]
+    },
+    {
       "file": "test/admin-plugin-screens.test.ts",
       "worstIdleMs": 2172,
       "measuredOn": "2026-10-29",
@@ -2877,5 +2896,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-29T10:50:08.189Z"
+  "updatedAt": "2026-12-29T23:44:34.719Z"
 }

@@ -389,6 +389,11 @@ export function chromeCss(chrome: SiteChrome): string {
     '.site-header .site-menu-disclosure .site-menu li{width:100%!important}',
     '.site-header .site-menu-disclosure .site-menu a{display:block!important;width:100%!important;box-sizing:border-box;margin:0!important;padding:.8rem .75rem!important;',
     'font-size:1rem!important;line-height:1.35!important;text-align:start;border-radius:.5rem}',
+    // The footer menu is not the disclosure: a theme can set `.site-menu{flex-wrap:nowrap!important;
+    // width:max-content}` at phone widths, and the footer list is a `.site-menu` too — seven links
+    // measured 434px at 390 and the whole site scrolled sideways. Wrap it inside the phone block
+    // (design gate amendment 3; the theme and the footer markup are untouched).
+    '.site-footer .site-menu{width:auto!important;flex-wrap:wrap!important}',
     '}',
     '.site-footer{padding:1rem;border-top:1px solid rgba(0,0,0,.12);background:Canvas}',
     '.site-footer--sticky{position:sticky;bottom:0;z-index:20}',

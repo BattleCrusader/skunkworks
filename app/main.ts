@@ -103,6 +103,15 @@ import {
   type RoleScoperResult,
 } from './render/role-scoper.ts';
 import { ROLE_SCOPER_JS } from './render/role-scoper-client.ts';
+import {
+  HANDOVER_CHECK_PATH,
+  HANDOVER_CHECK_SCRIPT_PATH,
+  handoverCheckBody,
+  handoverCheckEnabled,
+  handoverCheckSeo,
+  handoverCheckTitle,
+} from './render/handover-check.ts';
+import { HANDOVER_CHECK_JS } from './render/handover-check-client.ts';
 import { collectSitemapEntries } from './render/sitemap.ts';
 import { IndexNow } from './indexnow/indexnow.ts';
 import { NULL_TRANSPORT, Outbox } from './mail/outbox.ts';
@@ -691,6 +700,12 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
       // a 404. Every render path holds a handle; the portal adapter opens one for the question.
       return db === null ? false : jobsBoardEnabled(db, tenantKey, env.emailMode);
     }
+    // `/tools/handover-check` is a per-tenant setting (`cms_settings.tools.handover_check`): a
+    // site without the row has no tool, so a menu entry pointing at it is refused for the same
+    // reason `/jobs` is. One predicate, the same one the route and the sitemap ask.
+    if (candidate === HANDOVER_CHECK_PATH) {
+      return db === null ? false : handoverCheckEnabled(db);
+    }
     for (const entry of plugins.registry.plugins(tenantKey)) {
       if (matchPluginPage([...entry.pages.values()], candidate) !== undefined) return true;
     }
@@ -920,6 +935,21 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
       .header('cache-control', 'public, max-age=0, must-revalidate')
       .header('etag', tag)
       .send(ROLE_SCOPER_JS);
+  });
+
+  /**
+   * The Handover risk check's own script: one file, served the same way as the pilot and the
+   * Role scoper's — an ETag and `must-revalidate` rather than an immutable name, because the URL
+   * cannot carry its own hash. Tenant-agnostic (it holds behaviour and no data), so a cached copy
+   * is right for every host.
+   */
+  app.get(HANDOVER_CHECK_SCRIPT_PATH, async (_req: FastifyRequest, reply: FastifyReply) => {
+    const tag = `"${createHash('sha256').update(HANDOVER_CHECK_JS).digest('hex').slice(0, 32)}"`;
+    reply
+      .type('text/javascript; charset=utf-8')
+      .header('cache-control', 'public, max-age=0, must-revalidate')
+      .header('etag', tag)
+      .send(HANDOVER_CHECK_JS);
   });
 
   /**
@@ -1935,6 +1965,35 @@ export async function buildApp(opts: BuildAppOptions): Promise<AppHandle> {
       preview: false,
       ...(status === 200 ? {} : { status }),
     });
+  });
+
+  // --- the Handover risk check: a free tool gated by a per-tenant setting ---------------------
+  //
+  // `GET /tools/handover-check` is host-drawn code like `/jobs` and `/tools/role-scoper` — a
+  // `PageRecord` synthesised per request and handed to `renderPage`, so the shell, the header,
+  // the footer, `/theme.css` and the CSP are the site's. The server takes no query input and
+  // writes nothing: the ten answers are scored in the browser and written into the address.
+  //
+  // The gate is `handoverCheckEnabled` (`cms_settings.tools.handover_check`), the same predicate
+  // the sitemap (`public-routes.ts`) and `sitePageExists` ask: a tenant without the row answers
+  // its ordinary 404 and has no nav item pointing at one.
+  app.get(HANDOVER_CHECK_PATH, async (req: FastifyRequest, reply: FastifyReply) => {
+    const ctx = resolveRequest(req);
+    const db = getSiteDb(ctx.tenant);
+    if (!handoverCheckEnabled(db)) throw pageMiss();
+    const siteName = loadChrome(db).title;
+    const record: PageRecord = {
+      id: 0,
+      path: HANDOVER_CHECK_PATH,
+      title: handoverCheckTitle(siteName),
+      status: 'published',
+      template: 'page',
+      bodyHtml: handoverCheckBody(),
+      bodyCss: '',
+      seoJson: JSON.stringify(handoverCheckSeo(originFromHost(req.headers.host))),
+      updatedAt: new Date().toISOString(),
+    };
+    await renderPage(req, reply, ctx, db, record, { preview: false });
   });
 
   // --- site search ---------------------------------------------------------------------------

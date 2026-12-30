@@ -18,13 +18,14 @@
  *   - the `Copy the summary` button (`[data-role-scoper-copy]`) copies the `<pre>` with
  *     `navigator.clipboard.writeText` and reads `Copied.` for about two seconds.
  *
- * ## The guard, and why it matters for the nav pilot
+ * ## Re-runnable after a nav-pilot swap
  *
- * The pilot swaps `<main>` by `innerHTML` and re-creates **inline** scripts only, so an external
- * `<script src>` is never re-run after a swap; a document load is the one moment this file runs.
- * The example links carry `data-skw-noajax` in the markup so a result URL always arrives as a real
- * document load, and `window.__skwRoleScoperLoaded` makes a double load harmless — the listeners
- * are installed once and the `tool_run` event fires once.
+ * The pilot swaps `<main>` by `innerHTML` and re-creates the scripts in the new main (inline and
+ * external alike), so this file can execute a second time on a fresh `<main>`. DOM wiring — the
+ * result's `tool_run` and the copy button — therefore runs on **every** execution, guarded per
+ * element with a data attribute so a re-run on the same DOM cannot double-count or double-bind.
+ * The one guard that must not stop the file now is the document-level click listener: it binds
+ * **once** (`window.__skwRoleScoperLoaded`). A plain load behaves exactly as before.
  *
  * The `dataLayer` push is the cron-reminder wedge's own shape:
  * `window.dataLayer = window.dataLayer || [];` then
@@ -42,8 +43,6 @@
  */
 export const ROLE_SCOPER_JS = String.raw`(function () {
   'use strict';
-  if (window.__skwRoleScoperLoaded) return;
-  window.__skwRoleScoperLoaded = true;
 
   window.dataLayer = window.dataLayer || [];
   var push = window.gtag || function () {
@@ -54,8 +53,12 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
     push('event', name, payload || {});
   }
 
+  // DOM wiring runs on every execution: the nav pilot replaces <main> and re-creates this
+  // script, so an early return here would leave the swapped-in page dead. Each element is
+  // marked so a re-run on the same DOM does not double-count or double-bind.
   var result = document.querySelector('[data-role-scoper-result]');
-  if (result) {
+  if (result && result.getAttribute('data-role-scoper-counted') !== '1') {
+    result.setAttribute('data-role-scoper-counted', '1');
     var disciplines = (result.getAttribute('data-disciplines') || '').split(',').filter(function (value) {
       return value !== '';
     });
@@ -66,7 +69,7 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
       days: days,
       hours: hours
     });
-    if (window.skwaTrack) {
+    if (typeof window.skwaTrack === 'function') {
       window.skwaTrack('tool_run', {
         t: (disciplines.join(',') + ' days=' + days + ' hours=' + hours).slice(0, 120),
         tk: 'tool'
@@ -74,22 +77,9 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
     }
   }
 
-  document.addEventListener('click', function (ev) {
-    var target = ev.target;
-    var cta = target && target.closest ? target.closest('[data-role-scoper-cta]') : null;
-    if (!cta) return;
-    track('cta_click', {});
-    if (window.skwaTrack) {
-      window.skwaTrack('cta_click', {
-        t: (cta.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
-        tu: cta.href ? String(cta.href).slice(0, 800) : '',
-        tk: 'internal'
-      });
-    }
-  }, true);
-
   var copy = document.querySelector('[data-role-scoper-copy]');
-  if (copy) {
+  if (copy && copy.getAttribute('data-role-scoper-wired') !== '1') {
+    copy.setAttribute('data-role-scoper-wired', '1');
     var label = copy.textContent;
     var timer = 0;
     copy.addEventListener('click', function () {
@@ -104,6 +94,24 @@ export const ROLE_SCOPER_JS = String.raw`(function () {
         }, 2000);
       }, function () {});
     });
+  }
+
+  // The document-level listener binds once; a second execution must not double-fire cta_click.
+  if (window.__skwRoleScoperLoaded !== true) {
+    window.__skwRoleScoperLoaded = true;
+    document.addEventListener('click', function (ev) {
+      var target = ev.target;
+      var cta = target && target.closest ? target.closest('[data-role-scoper-cta]') : null;
+      if (!cta) return;
+      track('cta_click', {});
+      if (typeof window.skwaTrack === 'function') {
+        window.skwaTrack('cta_click', {
+          t: (cta.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+          tu: cta.href ? String(cta.href).slice(0, 800) : '',
+          tk: 'internal'
+        });
+      }
+    }, true);
   }
 })();
 `;

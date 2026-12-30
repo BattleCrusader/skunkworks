@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Arnavia">
+  <rect width="64" height="64" rx="13" fill="#0B0D0F"/>
+  <path d="M32 14 L14 50" stroke="#F7F6F2" stroke-width="9" fill="none"/>
+  <path d="M32 14 L50 50" stroke="#FF4B12" stroke-width="9" fill="none"/>
+  <path d="M20 39 L44 39" stroke="#F7F6F2" stroke-width="7.5" fill="none"/>
+</svg>

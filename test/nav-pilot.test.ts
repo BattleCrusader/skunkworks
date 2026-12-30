@@ -61,6 +61,17 @@ test('N4 — what a swap must carry over: title, page path, per-page sheet, nonc
   assert.match(NAV_PILOT_JS, /popstate/, 'and back/forward swaps instead of reloading');
 });
 
+test('N4b — a swap re-creates external scripts too, so a tool page reached from the menu runs', () => {
+  // `innerHTML` never executes a node it injects, and the pilot's original `if (old.src) continue`
+  // left every external `<script src>` dead after a swap — a visitor arriving at a tool from the
+  // menu got the markup and no form behaviour. The script element is re-created carrying the same
+  // src (the browser fetches from cache; ETag revalidation), and the nonce stamp still applies.
+  assert.match(NAV_PILOT_JS, /if \(old\.src\) \{/, 'the external branch exists');
+  assert.match(NAV_PILOT_JS, /s\.src = old\.getAttribute\('src'\) \|\| old\.src/, 'the same src is carried over');
+  assert.match(NAV_PILOT_JS, /\} else \{\s*s\.textContent = old\.textContent;/, 'inline scripts keep their text');
+  assert.match(NAV_PILOT_JS, /old\.parentNode\.replaceChild\(s, old\)/, 'both kinds replace the inert node');
+});
+
 test('N7 — the pilot is what makes the site menu a disclosure on a phone, and only there', () => {
   // The markup ships `<details open>`: a closed details hides its content in the UA stylesheet and
   // only ::details-content can undo that, so at a wide viewport the open attribute is what draws

@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software handover checklist: bus factor and technical due diligence checklist — Arnavia</title>
+<meta name="description" content="A free software handover checklist: ten questions about your bus factor, scored into a technical due diligence checklist summary you can copy. No login.">
+<link rel="canonical" href="https://arnavia.com/tools/handover-check">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a software handover checklist?", "acceptedAnswer": {"@type": "Answer", "text": "It is the list of things a new owner needs to run a system without the person who built it: where the code and the data live, how a change is released, how a failure is noticed, and how a release is undone. This check asks ten of those questions, two for each of five properties — Measured, Guarded, Bounded, Auditable and Owned — and names the one that is missing."}}, {"@type": "Question", "name": "How do I check the bus factor of a system?", "acceptedAnswer": {"@type": "Answer", "text": "The bus factor is the number of people who would have to disappear before nobody can run the system. Questions 2, 3 and 8 test it directly: who has a named account in production, who can deploy a change, and who else has changed the system in the last six months. Count the people, not the passwords."}}, {"@type": "Question", "name": "Is this a technical due diligence checklist?", "acceptedAnswer": {"@type": "Answer", "text": "It is the short one. A technical due diligence checklist for a codebase or a vendor covers the repository, the schema, the queue, the accounts and the contract. This page is ten questions you can answer in two minutes, and it returns one missing property and one question to ask first. Arnavia's review reads the repository, the schema and the queue themselves."}}, {"@type": "Question", "name": "Does the check read my code, or store my answers?", "acceptedAnswer": {"@type": "Answer", "text": "No. The ten answers are scored in the browser; nothing is sent, stored or logged. The check does not read the repository, the tests or the accounts. It scores what you say about them, and it says so on every result."}}]}</script>
+<style>
+/* /theme.css — chrome rules, then the arnavia-liquid theme with the sea-glass palette prelude, verbatim.
+   The one theme asset URL is rewritten relative to this mockup; the built page loads the same rules from /theme.css. */
+.site-header{display:flex;align-items:center;gap:1rem;padding:.75rem 1rem;border-bottom:1px solid rgba(0,0,0,.12);background:Canvas}
+.site-header--sticky{position:sticky;top:0;z-index:20}
+.site-id{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;text-decoration:none;color:inherit}
+.site-id img{height:1.75rem;width:auto}
+.site-menu{display:flex;flex-wrap:wrap;gap:.75rem;margin:0;padding:0;list-style:none}
+.site-menu a{color:inherit}
+.site-menu a[aria-current="page"]{font-weight:600}
+.site-menu-disclosure{display:flex;align-items:center;margin-left:auto;min-width:0}
+.site-menu-toggle{display:none}
+@media (max-width:46rem){
+.site-header{flex-wrap:nowrap!important;gap:.5rem}
+.site-menu-disclosure{display:block!important;position:relative;margin-left:auto}
+.site-menu-toggle{display:inline-flex!important;align-items:center;gap:.55rem;min-height:44px;min-width:44px;
+padding:0 .85rem;font:inherit;font-size:.95rem;font-weight:600;line-height:1;color:inherit;background:transparent;
+border:1px solid currentColor;border-radius:999px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.site-menu-toggle::-webkit-details-marker{display:none}
+.site-menu-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.site-menu-toggle__bars{display:inline-block;position:relative;width:18px;height:2px;background:currentColor}
+.site-menu-toggle__bars::before,.site-menu-toggle__bars::after{content:"";position:absolute;left:0;width:18px;height:2px;background:currentColor}
+.site-menu-toggle__bars::before{top:-6px}
+.site-menu-toggle__bars::after{top:6px}
+.site-menu-disclosure[open] .site-menu-toggle__bars{background:transparent}
+.site-menu-disclosure[open] .site-menu-toggle__bars::before{top:0;transform:rotate(45deg)}
+.site-menu-disclosure[open] .site-menu-toggle__bars::after{top:0;transform:rotate(-45deg)}
+.site-header .site-menu-disclosure>nav{position:absolute!important;top:calc(100% + .5rem);right:0;left:auto;display:block!important;
+margin:0!important;width:min(20rem,calc(100vw - 1.5rem))!important;max-height:calc(100vh - 6rem);overflow:auto!important;
+padding:.4rem;background:var(--bg,var(--paper,Canvas));color:var(--ink,currentColor);
+border:1px solid rgba(0,0,0,.12);border-radius:.85rem;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:30}
+.site-header .site-menu-disclosure:not([open])>nav{display:none!important}
+.site-header .site-menu-disclosure>nav>.site-menu{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+align-items:stretch!important;width:auto!important;gap:0!important;margin:0!important;padding:0!important;list-style:none}
+.site-header .site-menu-disclosure .site-menu li{width:100%!important}
+.site-header .site-menu-disclosure .site-menu a{display:block!important;width:100%!important;box-sizing:border-box;margin:0!important;padding:.8rem .75rem!important;
+font-size:1rem!important;line-height:1.35!important;text-align:start;border-radius:.5rem}
+}
+.site-footer{padding:1rem;border-top:1px solid rgba(0,0,0,.12);background:Canvas}
+.site-footer--sticky{position:sticky;bottom:0;z-index:20}
+.site-footer__text{margin:.5rem 0 0}
+.skw-search{max-width:46rem}
+.skw-search__lede{margin:.5rem 0 1.5rem}
+.skw-search__form{margin:0 0 1.5rem}
+.skw-search__label{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin:0 0 .4rem}
+.skw-search__row{display:flex;gap:.5rem;flex-wrap:wrap}
+.skw-search__input{flex:1 1 14rem;min-width:0;padding:.6rem .7rem;font:inherit;border:1px solid rgba(0,0,0,.35);border-radius:.2rem;background:Canvas;color:CanvasText}
+.skw-search__submit{padding:.6rem 1.1rem;font:inherit;border:1px solid currentColor;border-radius:.2rem;background:transparent;color:inherit;cursor:pointer}
+.skw-search__hits{list-style:none;margin:0;padding:0}
+.skw-search__hit{padding:.9rem 0;border-top:1px solid rgba(0,0,0,.14)}
+.skw-search__link{font-weight:600}
+.skw-search__where{margin-left:.5rem;font-size:.78rem;opacity:.7}
+.skw-search__snippet{margin:.35rem 0 0}
+/*
+ * Arnavia — BASE. Structure, layout, spacing and every class the site emits.
+ *
+ * A theme is a SKIN over this file: it sets the variables and adds its own material. It never
+ * carries layout. That is deliberate — the earlier per-theme sheets were authored against the home
+ * page only, so the 17 classes that exist solely on /pricing and /contact (plans, plan__*, compare,
+ * contact-grid, form-card, skw-form, field, what, note, small) fell back to browser defaults and the
+ * site looked like a different site page to page. A skin cannot repeat that mistake because it is
+ * not where the layout lives.
+ *
+ * Chrome is styled to the markup that is actually emitted, which is NOT the same as the class names
+ * a theme would like:
+ *   header class="site-header">a class="site-id">span>…/span>/a>nav>ul class="site-menu">…/ul>/nav>/header>
+ *   footer class="site-footer">nav>ul class="site-menu site-menu--footer">…/ul>/nav>p class="site-footer__text">…/p>/footer>
+ * There is no `.page-wrap` inside either, so the header/footer ARE the flex containers, and the
+ * content is pulled onto the page grid with a symmetric inline padding (max(gutter, (100% - maxw)/2))
+ * rather than a wrapper. Without this the menu sits immediately after the wordmark — the alignment
+ * bug.
+ */
+
+:root {
+  /* skin overrides every one of these */
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #f2f1ec;
+  --ink: #0b0d0f;
+  --ink-2: #22262a;
+  --muted: #4e5459;
+  --rule: #e3e0d8;
+  --rule-strong: #c8c4b9;
+  --accent: #ff4b12;
+  --accent-ink: #ff4b12;
+  --on-accent: #ffffff;
+  --header-bg: rgba(247, 246, 242, 0.88);
+  --header-border: var(--rule);
+  --band-ink-bg: #0b0d0f;
+  --band-ink-ink: #f7f6f2;
+  --band-ink-muted: #a7adb4;
+  --radius-card: 2px;
+  --radius-btn: 2px;
+  --radius-panel: 2px;
+  --shadow-card: none;
+  --shadow-lift: none;
+  --glass: none;
+  --blur: none;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display-weight: 780;
+  --display-tracking: -0.035em;
+  --display-size: clamp(2.4rem, 1.2rem + 4.6vw, 4.6rem);
+  --h2-size: clamp(1.55rem, 1.05rem + 1.5vw, 2.15rem);
+  --h2-transform: none;
+  --eyebrow-transform: uppercase;
+  --eyebrow-tracking: 0.17em;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --maxw: 1240px;
+  --measure: 64ch;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 180ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg { max-width: 100%; }
+::selection { background: var(--accent); color: var(--on-accent); }
+a { color: inherit; }
+
+/* ------------------------------------------------------------------ chrome */
+
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  padding: 1rem max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  backdrop-filter: var(--header-blur, none);
+  -webkit-backdrop-filter: var(--header-blur, none);
+}
+.site-header--sticky { position: sticky; }
+
+.site-id {
+  display: inline-flex; align-items: center; gap: 0.62rem;
+  text-decoration: none; color: var(--ink);
+  font-weight: 700; font-size: 0.86rem; letter-spacing: 0.18em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.site-id::before {
+  content: ''; width: 1.5rem; height: 1.5rem; flex: none; border-radius: 0.3rem;
+  background: url("assets/mark-tile.svg") center / contain no-repeat;
+}
+.site-id span::after {
+  content: ' · the binary way';
+  font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: var(--muted);
+}
+
+.site-menu {
+  display: flex; align-items: center; gap: 0.15rem;
+  list-style: none; margin: 0; padding: 0;
+}
+.site-menu li { display: block; }
+.site-menu a {
+  display: block; text-decoration: none; color: var(--ink-2);
+  font-size: 0.84rem; font-weight: 600; padding: 0.42rem 0.62rem;
+  border-radius: var(--radius-btn);
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.site-menu a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+body[data-page-path] .site-menu a[aria-current='page'] { color: var(--ink); }
+
+/* the enquiry CTA is the last child, always visually attached to the right edge */
+.site-header .site-menu li:last-child a {
+  margin-left: 0.5rem;
+  background: var(--accent); color: var(--on-accent);
+  border: 1px solid var(--accent);
+  padding: 0.46rem 0.95rem; font-weight: 700;
+}
+.site-header .site-menu li:last-child a:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+
+.site-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+  padding: 1.35rem max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  border-top: 1px solid var(--rule);
+  background: var(--surface-2);
+}
+.site-menu--footer { gap: 0.9rem; flex-wrap: wrap; }
+.site-menu--footer a { font-size: 0.8rem; color: var(--muted); }
+.site-menu--footer a:hover { color: var(--ink); background: none; }
+.site-footer__text { margin: 0; font-size: 0.8rem; color: var(--muted); max-width: 52ch; }
+
+/* ----------------------------------------------------------------- layout */
+
+main { display: block; }
+.page-wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
+
+.band { padding: clamp(3rem, 7vw, 6.5rem) 0; border-top: 1px solid var(--rule); }
+.band:first-child, .band.hero { border-top: 0; }
+.band--tight { padding: clamp(2rem, 4vw, 3.25rem) 0; }
+
+.band--ink { background: var(--band-ink-bg); color: var(--band-ink-ink); border-top: 0; }
+.band--ink .display, .band--ink h2, .band--ink h3, .band--ink .plan__name { color: var(--band-ink-ink); }
+.band--ink p, .band--ink .lede, .band--ink .section-head__note, .band--ink .note,
+.band--ink .small, .band--ink .cta__note { color: var(--band-ink-muted); }
+.band--ink .eyebrow { color: var(--accent); }
+.band--ink .btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.band--ink .btn--ghost { background: transparent; color: var(--band-ink-ink); border-color: color-mix(in srgb, var(--band-ink-ink) 35%, transparent); }
+.band--ink .binary li { border-color: color-mix(in srgb, var(--band-ink-ink) 30%, transparent); }
+.band--ink .binary li.on { background: var(--accent); border-color: var(--accent); }
+.band--ink .spec li { border-color: color-mix(in srgb, var(--band-ink-ink) 15%, transparent); color: var(--band-ink-muted); }
+.band--ink .spec li span { color: var(--band-ink-ink); }
+
+.hero { padding: clamp(2.8rem, 6vw, 5.5rem) 0 clamp(2.4rem, 5vw, 4rem); }
+
+/* ------------------------------------------------------------------- type */
+
+.display {
+  font-family: var(--font-display);
+  font-size: var(--display-size);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.02;
+  margin: 0 0 1.1rem;
+  max-width: 22ch;
+  color: var(--ink);
+}
+.display--sm {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.1rem + 2.4vw, 2.9rem);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.08; margin: 0 0 0.9rem; max-width: 26ch; color: var(--ink);
+}
+.display__accent { color: var(--accent); }
+
+h1, h2, h3 { color: var(--ink); }
+h2 {
+  font-family: var(--font-display);
+  font-size: var(--h2-size);
+  line-height: 1.14; font-weight: 720; letter-spacing: -0.022em;
+  text-transform: var(--h2-transform);
+  margin: 0 0 0.85rem; max-width: 30ch;
+}
+h3 { font-size: 1.04rem; line-height: 1.35; font-weight: 700; margin: 0 0 0.45rem; }
+.h-sm { font-size: 0.95rem; }
+
+p { max-width: var(--measure); margin: 0 0 1rem; }
+p:last-child { margin-bottom: 0; }
+
+.lede { font-size: clamp(1.05rem, 0.99rem + 0.45vw, 1.24rem); line-height: 1.58; color: var(--ink-2); max-width: 56ch; }
+.note { font-size: 0.86rem; color: var(--muted); max-width: 62ch; }
+.small { font-size: 0.84rem; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-size: 0.8rem; }
+
+.eyebrow {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: var(--font-mono); font-size: 0.72rem;
+  letter-spacing: var(--eyebrow-tracking); text-transform: var(--eyebrow-transform);
+  color: var(--muted); font-weight: 600; margin: 0 0 1.1rem;
+}
+.eyebrow::before { content: ''; width: 1.5rem; height: 2px; background: var(--accent); flex: none; }
+
+.section-head { margin-bottom: clamp(1.6rem, 3vw, 2.6rem); }
+.section-head__note { color: var(--muted); max-width: 60ch; margin: 0.6rem 0 0; }
+
+.binary { display: flex; gap: 0.38rem; align-items: center; margin: 0; padding: 0; list-style: none; height: 0.5rem; }
+.binary li { width: 0.42rem; height: 0.42rem; border: 1px solid var(--rule-strong); flex: none; }
+.binary li.on { background: var(--accent); border-color: var(--accent); }
+
+/* ---------------------------------------------------------------- controls */
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.8rem; align-items: center; }
+
+.btn {
+  display: inline-block; text-decoration: none; font-family: var(--font-sans);
+  font-weight: 700; font-size: 0.88rem; padding: 0.8rem 1.35rem;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+  border-radius: var(--radius-btn);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn--ghost { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
+.btn--ghost:hover { background: transparent; color: var(--ink); border-color: var(--ink); }
+
+/* ------------------------------------------------------------------ blocks */
+
+.split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.prose p { color: var(--ink-2); }
+
+.spec {
+  list-style: none; margin: 0;
+  /* a skin that gives .spec a panel surface sets --spec-inset; without it the labels sit
+     flush against the rounded edge and the first/last rows are clipped by the corner */
+  padding: var(--spec-inset, 0);
+  border-top: 1px solid var(--rule);
+}
+.spec li { display: flex; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); font-size: 0.92rem; color: var(--muted); }
+.spec li:last-child { border-bottom: 0; }
+.spec li span {
+  flex: none; width: 8.5rem; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink); font-weight: 600; padding-top: 0.14rem;
+}
+
+.promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.6rem, 3vw, 2.6rem); }
+.promise { padding-top: 1.1rem; border-top: 1px solid var(--rule-strong); }
+.promise__num { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; color: var(--accent); font-weight: 700; display: block; }
+.promise h3 { margin-top: 0.65rem; }
+.promise p { font-size: 0.92rem; color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--rule); }
+.card {
+  padding: 1.6rem 1.5rem 1.7rem; background: var(--surface);
+  border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.card:nth-child(3n) { border-right: 0; }
+.card__num { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--accent); display: block; margin-bottom: 0.9rem; font-weight: 700; }
+.card p { font-size: 0.9rem; color: var(--muted); max-width: 34ch; }
+.card__meta { margin-top: 1rem; }
+.card__meta a { font-size: 0.82rem; font-weight: 700; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+.card__meta a:hover { color: var(--accent); }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.2rem, 2.4vw, 2rem); counter-reset: s; }
+.step { position: relative; padding-top: 1.8rem; border-top: 1px solid var(--rule-strong); }
+.step::before {
+  counter-increment: s; content: '0' counter(s);
+  position: absolute; top: 0.55rem; left: 0; font-family: var(--font-mono); font-size: 0.7rem;
+  letter-spacing: 0.14em; color: var(--accent); font-weight: 700;
+}
+.step h3 { font-size: 0.96rem; }
+.step p { font-size: 0.88rem; color: var(--muted); }
+
+.refuse { border: 1px solid var(--rule-strong); background: var(--surface); padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: var(--radius-panel); box-shadow: var(--shadow-card); }
+.refuse dl { margin: 1.2rem 0 0; }
+.refuse dt { font-weight: 700; font-size: 0.94rem; margin-top: 1rem; color: var(--ink); }
+.refuse dd { margin: 0.22rem 0 0; font-size: 0.9rem; color: var(--muted); max-width: 62ch; }
+
+.cta { padding: clamp(2.6rem, 5vw, 4.2rem) 0; }
+.cta__note { font-size: 0.85rem; color: var(--muted); margin-top: 1.1rem; }
+
+/* ---------------------------------------------------------------- pricing */
+
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); border-radius: var(--radius-panel); overflow: hidden; }
+.plan {
+  padding: 1.7rem 1.5rem 1.6rem; background: var(--surface);
+  border-right: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+}
+.plan:last-child { border-right: 0; }
+.plan__kicker { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0; }
+.plan__name { font-size: 1.05rem; font-weight: 700; margin: 0.5rem 0 0.15rem; color: var(--ink); }
+.plan__price {
+  font-size: clamp(1.9rem, 1.4rem + 1.4vw, 2.5rem); font-weight: 800; letter-spacing: -0.045em;
+  margin: 0.7rem 0 0.2rem; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.plan__price span { font-size: 0.78rem; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 0.2rem; }
+.plan__meta { font-size: 0.82rem; color: var(--muted); margin: 0 0 1.1rem; }
+.plan ul { list-style: none; margin: 0; padding: 0; }
+.plan li { position: relative; padding-left: 1.1rem; font-size: 0.9rem; color: var(--ink-2); margin-bottom: 0.42rem; }
+.plan li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+.plan__note { margin-top: 1rem; font-size: 0.78rem; color: var(--muted); }
+
+/* ----------------------------------------------------------------- tables */
+
+table { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0; font-size: 0.95rem; }
+thead th {
+  text-align: left; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted); font-weight: 600;
+  padding: 0.55rem 0.9rem 0.6rem 0; border-bottom: 1px solid var(--rule-strong);
+}
+tbody td { padding: 0.95rem 0.9rem 0.95rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); }
+tbody td:first-child { font-weight: 700; color: var(--ink); width: 15rem; }
+tbody td.what { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+tbody td:last-child {
+  text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap;
+  font-variant-numeric: tabular-nums; padding-right: 0;
+}
+tbody tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+
+/* ---------------------------------------------------------------- compare */
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--rule); border-radius: var(--radius-panel); overflow: hidden; }
+.compare > div { padding: 1.5rem 1.4rem; }
+.compare > div:first-child { border-right: 1px solid var(--rule); background: var(--surface-2); }
+.compare > div:last-child { background: var(--surface); }
+.compare h3 { font-size: 0.94rem; }
+.compare ul { list-style: none; margin: 0.9rem 0 0; padding: 0; }
+.compare li { position: relative; padding-left: 1.2rem; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.55rem; }
+.compare > div:first-child li::before { content: '×'; position: absolute; left: 0; color: var(--muted); font-weight: 700; }
+.compare > div:last-child li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+/* ---------------------------------------------------------------- contact */
+
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(1.6rem, 4vw, 3.5rem); }
+.form-card { border: 1px solid var(--rule); background: var(--surface); padding: clamp(1.3rem, 3vw, 2rem); border-radius: var(--radius-panel); box-shadow: var(--shadow-card); }
+.form-card h2 { font-size: 1.25rem; }
+
+.skw-form, .skw-form__wrap { display: grid; gap: 0.9rem; }
+/* A form is a grid, not a surface — but a skin may give it one (a card holding the fields). When it
+ * does, the fields, the labels AND the submit button all need inset from that surface, or the button
+ * sits on the rounded corner with the inputs running into the edge. Same shape as --spec-inset: the
+ * base owns the hook, the skin that draws the surface owns the value. */
+.skw-form { padding: var(--form-inset, 0); }
+.skw-form.fields, .fields { display: grid; gap: 0.9rem; }
+.field { display: block; }
+.skw-form label, .field label {
+  display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 0.32rem;
+}
+.skw-form input, .skw-form textarea, .skw-form select,
+.field input, .field textarea, .field select {
+  width: 100%; font: inherit; font-size: 0.94rem; padding: 0.62rem 0.7rem;
+  color: var(--ink); background: var(--bg);
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-btn);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.skw-form input:focus, .skw-form textarea:focus, .skw-form select:focus,
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.skw-form textarea, .field textarea { min-height: 8rem; resize: vertical; }
+.skw-form button, .skw-form input[type='submit'] {
+  justify-self: start; font: inherit; font-weight: 700; font-size: 0.88rem;
+  padding: 0.75rem 1.3rem; border-radius: var(--radius-btn); cursor: pointer;
+  background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent);
+}
+.skw-form button:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+
+/* -------------------------------------------------------------- utilities */
+
+.stack > * + * { margin-top: 1rem; }
+.flow > * + * { margin-top: clamp(1.2rem, 2.4vw, 2rem); }
+.hr { height: 1px; background: var(--rule); border: 0; margin: 0; }
+.right { text-align: right; }
+
+/* ----------------------------------------------------------------- narrow */
+
+@media (max-width: 980px) {
+  .split, .contact-grid, .compare { grid-template-columns: 1fr; }
+  .compare > div:first-child { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .promises { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards, .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card:nth-child(3n) { border-right: 1px solid var(--rule); }
+  .card:nth-child(2n) { border-right: 0; }
+  .plan:nth-child(3) { border-top: 1px solid var(--rule); }
+}
+
+@media (max-width: 720px) {
+  /* logo on its own row, then ONE scrollable row of links — never a wrapped Contact pill */
+  .site-header { flex-wrap: wrap !important; gap: 0.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .site-header nav { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  .site-menu { flex-wrap: nowrap !important; width: max-content; gap: 0.1rem; }
+  .site-menu a { padding: 0.4rem 0.5rem; font-size: 0.8rem; }
+  .site-header .site-menu li:last-child a { margin-left: 0.3rem; padding: 0.44rem 0.8rem; }
+  .site-id span::after { display: none; }
+  .site-footer { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+  .cards, .plans, .steps { grid-template-columns: 1fr; }
+  .card, .card:nth-child(3n), .card:nth-child(2n) { border-right: 0; }
+  .plan { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .plan:last-child { border-bottom: 0; }
+  .spec li { flex-direction: column; gap: 0.15rem; }
+  .spec li span { width: auto; }
+  tbody td:first-child { width: auto; }
+  thead { display: none; }
+  tbody td { display: block; border-bottom: 0; padding: 0.2rem 0; }
+  tbody tr { display: block; border-bottom: 1px solid var(--rule); padding: 0.85rem 0; }
+  tbody td:last-child { text-align: left; }
+}
+
+@media (max-width: 430px) {
+  /* five links + the CTA have to fit 390-430px without clipping the pill */
+  .site-menu a { padding: 0.36rem 0.34rem; font-size: 0.73rem; }
+  .site-header .site-menu li:last-child a { margin-left: 0.2rem; padding: 0.4rem 0.58rem; }
+  .site-id { font-size: 0.8rem; letter-spacing: 0.14em; }
+  .site-id::before { width: 1.35rem; height: 1.35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+
+/* SKIN — LIQUID GLASS, v2.
+ *
+ * The first version was a white card on warm paper: an opaque panel with a large radius. It read as
+ * "rounded", not as glass, for one structural reason — there was nothing behind it to refract. Glass
+ * needs a ground with colour in it, and something behind the panel worth distorting; a flat #f3f2ed
+ * page gives neither.
+ *
+ * So this skin supplies both halves:
+ *
+ *   1. **A ground.** Three low-frequency colour fields fixed to the viewport, so a panel moving down
+ *      the page passes over different colour instead of the same flat fill.
+ *   2. **A material.** Translucent fill + `backdrop-filter` (blur, saturation, a touch of brightness —
+ *      brightness is what stops blurred colour going grey), a bright 1px rim, an inner glow, and a
+ *      sheen layer clipped by the corner radius.
+ *
+ * The material lives in custom properties (`--glass-fill`, `--glass-rim`, `--glass-blur`,
+ * `--glass-inner`, `--aurora-*`) so a palette re-tints the same physics instead of the recipe being
+ * repeated in every rule.
+ */
+:root{
+  --bg:#eef1f2; --surface:#ffffff; --surface-2:#e7ecee;
+  --ink:#1b2426; --ink-2:#33403f; --muted:#5c6a6c;
+  --rule:#d6dee0; --rule-strong:#c0cbcd;
+  --accent:#4a7f86; --accent-ink:#39656b; --on-accent:#ffffff;
+  --header-bg:rgba(242,246,247,.72); --header-blur:blur(26px) saturate(190%);
+  --header-border:rgba(255,255,255,.6);
+  --band-ink-bg:#16262b; --band-ink-ink:#eef4f5; --band-ink-muted:rgba(238,244,245,.72);
+  --radius-card:26px; --radius-btn:999px; --radius-panel:30px;
+  --shadow-card:0 26px 60px -42px rgba(19,44,50,.55), 0 2px 6px rgba(19,44,50,.05);
+  --shadow-lift:0 40px 90px -52px rgba(19,44,50,.62);
+  --font-display:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --display-weight:600; --display-tracking:-0.045em;
+  --display-size:clamp(2.5rem, 1.1rem + 4.6vw, 3.5rem);
+  --h2-size:clamp(1.5rem, .95rem + 1.5vw, 1.9rem);
+  --spec-inset:.7rem 1.15rem;
+  /* the form is a card here, so its fields and its Send button sit inside it */
+  --form-inset:1rem 1.05rem 1.05rem;
+  --gutter:clamp(1.25rem, 4.5vw, 3rem); --maxw:1120px;
+  --ease:cubic-bezier(.22,1,.36,1); --dur:420ms;
+
+  /* the physics, as variables — a palette re-tints these and nothing else */
+  --glass-fill:linear-gradient(150deg, rgba(255,255,255,.74), rgba(255,255,255,.44) 46%, rgba(255,255,255,.62));
+  --glass-rim:rgba(255,255,255,.85);
+  --glass-blur:blur(26px) saturate(185%) brightness(1.05);
+  /* The filled button is a *light* glass pill in every palette, so its label is always dark. Writing
+   * it as `var(--ink)` looked right on a light ground and went invisible on a dark one, where the
+   * palette sensibly makes `--ink` light — a light label on a light pill. */
+  --btn-ink:#16262b;
+  --glass-inner:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.5), inset 0 0 34px rgba(255,255,255,.22);
+  --aurora-1:rgba(122,196,190,.55);
+  --aurora-2:rgba(150,168,225,.5);
+  --aurora-3:rgba(233,196,168,.45);
+}
+
+/* 1. THE GROUND — fixed colour fields, so the glass has something to distort at every scroll depth */
+body{
+  background:
+    radial-gradient(46rem 34rem at 12% -8%, var(--aurora-1), transparent 62%),
+    radial-gradient(52rem 40rem at 92% 6%, var(--aurora-2), transparent 60%),
+    radial-gradient(48rem 36rem at 68% 92%, var(--aurora-3), transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+}
+
+/* 2. THE MATERIAL — one recipe, applied to every surface this skin floats */
+.card, .plan, .refuse, .form-card, .spec, .promise, .step, .skw-form, .compare > div{
+  position:relative;
+  background:var(--glass-fill);
+  border:1px solid var(--glass-rim);
+  border-radius:var(--radius-card);
+  box-shadow:var(--glass-inner), var(--shadow-card);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  transition:box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.card:hover, .plan:hover, .refuse:hover, .compare > div:hover{
+  box-shadow:var(--glass-inner), var(--shadow-lift);
+  transform:translateY(-2px);
+}
+
+/* The sheen: a specular wash from the top-left plus a diagonal band that travels on hover. Only on
+ * surfaces whose base rule declares no `::before` of its own — `.step` and `.eyebrow` use theirs for
+ * the counter and the rule, and taking it would delete them. */
+.card::before, .plan::before, .refuse::before, .form-card::before, .spec::before, .compare > div::before{
+  content:'';
+  position:absolute; inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 18% -14%, rgba(255,255,255,.95), rgba(255,255,255,0) 56%),
+    linear-gradient(112deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.38) 50%, rgba(255,255,255,0) 58%);
+  background-size:100% 100%, 220% 100%;
+  background-position:0 0, 0 0;
+  opacity:.9;
+  transition:background-position var(--dur) var(--ease);
+}
+.card:hover::before, .plan:hover::before, .refuse:hover::before, .compare > div:hover::before{
+  background-position:0 0, 100% 0;
+}
+
+/* The grids were built as one bordered cell-block. Glass panels have to be separate objects, so the
+ * shared borders and the zero gap go and each cell becomes its own floating surface. */
+.cards, .plans, .compare{ border:0; gap:1.1rem; overflow:visible; }
+.card, .plan, .compare > div, .card:nth-child(3n), .compare > div:first-child{ border:1px solid var(--glass-rim); }
+.promises, .steps{ gap:1.1rem; }
+.promise, .step{ padding:1.25rem 1.2rem 1.35rem; border-top:0; }
+
+/* The step counter is the base's `::before`, and the base positions it ABSOLUTELY at top:0/left:0 —
+ * which resolves against the padding box, i.e. flush inside the border and therefore inside this
+ * skin's 26px corner radius. `.card`, `.plan` and friends never showed it because their first child
+ * is normal flow; `.step`'s first child is the counter itself. Put it back in flow, where the panel's
+ * padding applies to it like everything else, and drop the padding-top that only existed to reserve
+ * room for an absolutely positioned element.
+ * glass, aero and soft all did this already; liquid was the one that did not. */
+.step::before{
+  position:static; display:inline-block;
+  margin-bottom:.55rem; padding:.14rem .5rem;
+  border-radius:999px;
+  background:rgba(255,255,255,.58);
+  border:1px solid var(--glass-rim);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+/* On the dark bands the same glass is a tinted sheet rather than a white one. */
+.band--ink .card, .band--ink .plan, .band--ink .refuse, .band--ink .form-card, .band--ink .spec{
+  background:linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.07) 50%, rgba(255,255,255,.11));
+  border-color:rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 26px 60px -42px rgba(0,0,0,.7);
+}
+
+/* 3. THE CHROME — a capsule of the same glass, not a bar painted with a colour */
+.site-header{
+  position:sticky; top:0; z-index:40;
+  display:flex; justify-content:space-between; align-items:center; gap:1.2rem;
+  border:0; background:none;
+  padding:0.9rem max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.site-header{
+  /* the capsule is the surface, so it has to be *larger* than its content: the content stays on the
+   * page grid (the gutter) and the capsule extends past it by `--capsule-inset`, which is the only
+   * thing that gives the logo and the CTA air inside their own rounded edge */
+  --capsule-inset:1.15rem;
+}
+.site-header::before{
+  content:''; position:absolute; z-index:-1;
+  left:calc(max(var(--gutter), calc((100% - var(--maxw)) / 2)) - var(--capsule-inset));
+  right:calc(max(var(--gutter), calc((100% - var(--maxw)) / 2)) - var(--capsule-inset));
+  top:0.55rem; bottom:0.55rem;
+  border-radius:999px;
+  background:var(--header-bg);
+  border:1px solid var(--glass-rim);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.4), 0 14px 34px -24px rgba(8,24,38,.6);
+  -webkit-backdrop-filter:var(--header-blur);
+  backdrop-filter:var(--header-blur);
+}
+.site-id{ letter-spacing:.14em; }
+.site-menu a{ border-radius:999px; padding:0.42rem 0.8rem; transition:background var(--dur) var(--ease); }
+.site-menu a:hover{ background:rgba(255,255,255,.55); }
+.site-header .site-menu li:last-child a{
+  border-radius:999px; background:var(--band-ink-bg); border-color:var(--band-ink-bg); color:var(--band-ink-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+}
+.site-header .site-menu li:last-child a:hover{ background:var(--accent-ink); border-color:var(--accent-ink); }
+.site-footer{ border-top:1px solid var(--rule); background:transparent; }
+
+/* 4. CONTROLS — glass pills with a lit rim; the primary is the same glass, tinted */
+.btn{
+  border-radius:var(--radius-btn);
+  background:linear-gradient(160deg, rgba(255,255,255,.92), rgba(255,255,255,.6));
+  border:1px solid var(--glass-rim);
+  color:var(--btn-ink);
+  padding:0.78rem 1.4rem;
+  box-shadow:inset 0 1px 0 #fff, 0 8px 20px -14px rgba(19,44,50,.55);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);
+  backdrop-filter:blur(14px) saturate(170%);
+  transition:transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.btn:hover{
+  background:linear-gradient(160deg, rgba(255,255,255,1), rgba(255,255,255,.78));
+  border-color:#fff; color:var(--btn-ink); transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 #fff, 0 14px 30px -18px rgba(19,44,50,.6);
+}
+.btn--primary, .band--ink .btn{
+  background:linear-gradient(160deg, rgba(74,127,134,.95), rgba(57,101,107,.92));
+  border-color:rgba(255,255,255,.5); color:var(--on-accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 12px 26px -16px rgba(19,44,50,.7);
+}
+.btn--primary:hover, .band--ink .btn:hover{
+  background:linear-gradient(160deg, rgba(90,150,158,1), rgba(57,101,107,1));
+  border-color:#fff; color:var(--on-accent);
+}
+.btn--ghost{ background:rgba(255,255,255,.35); border-color:var(--rule-strong); color:var(--ink); }
+.btn--ghost:hover{ background:rgba(255,255,255,.7); border-color:rgba(27,36,38,.28); color:var(--ink); }
+.band--ink .btn--ghost{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.34); color:var(--band-ink-ink); }
+
+/* 5. FORMS — inputs sit *on* the glass, so they take the recessed treatment, not the raised one */
+.skw-form input, .skw-form textarea, .field input, .field textarea{
+  background:rgba(255,255,255,.78);
+  border-color:var(--glass-rim);
+  border-radius:14px;
+  box-shadow:inset 0 1px 2px rgba(19,44,50,.08);
+}
+.skw-form input:focus, .skw-form textarea:focus, .field input:focus, .field textarea:focus{
+  background:#fff; outline:2px solid var(--accent); outline-offset:1px;
+}
+.skw-form button{ border-radius:var(--radius-btn); background:var(--band-ink-bg); border-color:var(--band-ink-bg); color:var(--band-ink-ink); }
+.skw-form button:hover{ background:var(--accent-ink); border-color:var(--accent-ink); }
+
+.band--ink{ background:linear-gradient(150deg,#14252b,#16262b 55%,#22464f); }
+.eyebrow{ letter-spacing:.025em; text-transform:uppercase; font-size:.72rem; }
+
+@media (max-width: 720px){
+  .site-header{ --capsule-inset:0.6rem; }
+  .site-header::before{ top:0.35rem; bottom:0.35rem; left:calc(max(var(--gutter), 0.5rem) - var(--capsule-inset)); right:calc(max(var(--gutter), 0.5rem) - var(--capsule-inset)); }
+  .cards, .plans, .compare, .promises, .steps{ gap:0.9rem; }
+}
+
+/* `backdrop-filter` is this theme's whole material. Where it is missing the panels must stay legible
+ * rather than become 44%-transparent text soup — and a visitor who asked for less transparency gets
+ * a solid surface, because the preference is about reading, not about taste. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .card, .plan, .refuse, .form-card, .spec, .promise, .step, .skw-form, .compare > div{ background:rgba(255,255,255,.95); }
+}
+@media (prefers-reduced-transparency: reduce){
+  .card, .plan, .refuse, .form-card, .spec, .promise, .step, .skw-form, .compare > div{ background:var(--surface); }
+}
+
+html:root{--bg:#b3dccd;--surface:#ffffff;--surface-2:#c8e6da;--ink:#12312d;--ink-2:#2c4b46;--muted:#4f6f69;--rule:#cfe0dc;--rule-strong:#b6cdc8;--accent:#2f8f83;--accent-ink:#24706a;--header-bg:rgba(222,241,235,.72);--band-ink-bg:#0f3330;--band-ink-ink:#eaf6f3;--aurora-1:rgba(96,200,180,.6);--aurora-2:rgba(120,205,225,.45);--aurora-3:rgba(180,225,190,.5)}
+</style>
+<style>
+/* preview only — the state bars between the three states; not part of the site theme */
+.state-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1.2rem;padding:.6rem var(--gutter);background:var(--band-ink-bg);color:var(--band-ink-ink);font-family:var(--font-mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase}
+.state-bar b{font-weight:600}
+</style>
+</head>
+<body data-page-path="/tools/handover-check">
+
+<!--
+  Arnavia — Handover risk check (/tools/handover-check) — Design C — page mockup.
+
+  Three page states in one document, each opened by an HTML comment: "STATE: empty" (the empty
+  form), "STATE: error" (question 3 unanswered, plain message + aria-invalid fieldset), "STATE: result"
+  (the result for the worked example, ?a=1221222202).
+
+  The first style block is /theme.css as the site serves it: the chrome rules, the arnavia base,
+  the liquid skin and the sea-glass palette prelude, verbatim. The theme's mark-tile asset sits in
+  assets/ beside this file so the relative url(assets/mark-tile.svg) resolves. No theme CSS is added.
+  The second style block is preview chrome only (the state bars) and is not part of the page.
+
+  The page body uses the theme's own classes (band, page-wrap, section-head, eyebrow, display, lede,
+  note, prose, spec, cards, card, refuse, btn, btn--ghost, actions, cta, band--ink, binary, form-card,
+  split, section-head__note). Where the theme has no rule for a control (radio rows, the numbered
+  strip, the summary block, the FAQ, the ledger panel), the element carries an inline style attribute
+  allowed by style-src-attr 'unsafe-inline'. DESIGN.md lists every one of them.
+-->
+
+<!-- STATE: empty -->
+<div class="state-bar"><b>Design C · The ledger</b><span>State 1 of 3 — empty form</span></div>
+<section class="page" id="c-empty">
+<header class="site-header site-header--sticky"><a class="site-id" href="/"><span>Arnavia</span></a><details class="site-menu-disclosure" open><summary class="site-menu-toggle"><span class="site-menu-toggle__bars" aria-hidden="true"></span><span class="site-menu-toggle__text">Menu</span></summary><nav aria-label="Main"><ul class="site-menu"><li><a href="/services">Services</a></li><li><a href="/applied-ai">Applied AI</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/tools/handover-check" aria-current="page">Handover check</a></li><li><a href="/contact">Contact</a></li></ul></nav></details></header>
+<main>
+<section class="band hero">
+  <div class="page-wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow" style="color:var(--ink-2)">Free tool · Handover risk check</p>
+        <h1 class="display" style="max-width:30ch">Software handover checklist: the bus factor, and a technical due diligence checklist.</h1>
+      </div>
+      <div>
+        <p class="lede">Ten questions about who can change your system if the person who built it leaves. Each answer scores one of five properties — Measured, Guarded, Bounded, Auditable, Owned. Submit and see which property is missing, the one question to ask first, and a plain-text summary you can copy. No login, no email, nothing stored.</p>
+        <p class="note" style="color:var(--ink-2);max-width:none;margin-top:1.2rem">Start from an example: <a href="/tools/handover-check?a=0000100000">A one-person system</a> · <a href="/tools/handover-check?a=2222222222">A just-handovered system</a> · <a href="/tools/handover-check?a=1221222202">An inherited codebase</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="ce-check">
+  <div class="page-wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--ink-2)">The ledger</p>
+      <h2>Ten entries, scored as you go.</h2>
+      <p class="section-head__note" style="color:var(--ink-2)">Scoring: each answer scores 2, 1 or 0, and each property is its two questions added out of four. The property with the lowest score is the missing property; a tie goes to the first in the order Measured, Guarded, Bounded, Auditable, Owned. Ask first is the first question in that property you did not answer with the strongest option.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(22rem,calc(50% - 1.5rem))),1fr));gap:clamp(1.6rem,4vw,3rem);align-items:start">
+    <form style="min-width:0" method="get" action="/tools/handover-check" novalidate aria-label="Handover risk check">
+<fieldset id="ce-q1" aria-labelledby="ce-q1-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">01</span><span>Auditable</span></span><span id="ce-q1-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">How the system works — services, data, jobs and third-party accounts — is written down in the repository.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written down, and someone else has followed it</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Notes exist, but only the builder has used them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>In the builder's head</span></label></div></fieldset>
+<fieldset id="ce-q2" aria-labelledby="ce-q2-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">02</span><span>Guarded</span></span><span id="ce-q2-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">Someone other than the builder can sign in to production — repository, hosting, database, third-party consoles — with their own named account.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — named accounts, and access can be revoked</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only through the builder's account or a shared password</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only the builder can get in</span></label></div></fieldset>
+<fieldset id="ce-q3" aria-labelledby="ce-q3-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">03</span><span>Bounded</span></span><span id="ce-q3-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">A change can be released to production by someone who did not write it, following written steps, from a machine that is not the builder's laptop.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — written steps, used by someone else</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Steps exist but only the builder has run them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only the builder can deploy</span></label></div></fieldset>
+<fieldset id="ce-q4" aria-labelledby="ce-q4-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">04</span><span>Measured</span></span><span id="ce-q4-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">Something checks that a change did not break the system before it is released: tests, an evaluation set or a rehearsed procedure.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — automatic, on every change</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Some checks, run by hand</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>No check; a customer would tell us</span></label></div></fieldset>
+<fieldset id="ce-q5" aria-labelledby="ce-q5-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">05</span><span>Owned</span></span><span id="ce-q5-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">You can take a copy of the production data — the database and the uploaded files — without going through the builder, and you know where it lives.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — we can take a copy ourselves</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>The data is ours, but only the builder has exported it</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>No copy, or we would not know how</span></label></div></fieldset>
+<fieldset id="ce-q6" aria-labelledby="ce-q6-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">06</span><span>Guarded</span></span><span id="ce-q6-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">When the system fails, someone other than the builder is alerted, and knows the first two things to check.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — an alert reaches a named person, with a plan</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Alerts exist, but only the builder acts on them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>The builder finds out, or a customer tells us</span></label></div></fieldset>
+<fieldset id="ce-q7" aria-labelledby="ce-q7-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">07</span><span>Owned</span></span><span id="ce-q7-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">The domain, the hosting account, the repository and the third-party services are registered in your name, and you hold the credentials.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — all in our name; we hold the credentials</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Some in our name, some in the builder's</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>All in the builder's name</span></label></div></fieldset>
+<fieldset id="ce-q8" aria-labelledby="ce-q8-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">08</span><span>Bounded</span></span><span id="ce-q8-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">More than one person has changed the system in the last six months.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — two or more people have released changes</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Someone else could, but has not</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>One person has done everything</span></label></div></fieldset>
+<fieldset id="ce-q9" aria-labelledby="ce-q9-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">09</span><span>Auditable</span></span><span id="ce-q9-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">There is a written runbook for the common failures — the queue backing up, a failed deploy, an expired certificate or key.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written, and it has been used</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written, never used</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Nothing written</span></label></div></fieldset>
+<fieldset id="ce-q10" aria-labelledby="ce-q10-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">10</span><span>Measured</span></span><span id="ce-q10-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">A release can be rolled back to the previous version by someone other than the builder, and it has been tried.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — tried, and written down</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Possible, never tried</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>A bad release would be fixed forward</span></label></div></fieldset>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;border-top:1px solid var(--rule-strong);padding-top:1.1rem;margin-top:0"><button type="submit" class="btn">Show the missing property</button><p class="note" style="color:var(--ink-2);margin:0">Nothing you choose is sent or stored.</p></div>
+</form>
+<aside class="form-card" style="min-width:0" aria-live="polite">
+<p class="eyebrow" style="color:var(--ink-2);margin:0 0 .35rem">Your ledger</p>
+<p class="note" style="color:var(--ink-2);margin:0 0 .7rem">Five properties, two answers each. The scores fill in as you answer.</p>
+<ul style="list-style:none;margin:0 0 1rem;padding:0"><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Measured</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">0 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">You can tell whether the system works, and get back to a version that did.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Guarded</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">0 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">Access is held by named people, and a failure reaches someone who knows what to do.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Bounded</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">0 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">A change goes out by written steps, and more than one person can make one.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Auditable</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">0 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">What the system is, and what was done to it, can be read from records.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Owned</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">0 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">The domain, the accounts and the data are in your name, and you can take them.</p></li></ul>
+<p class="note" style="color:var(--ink-2);margin:0">0 of 10 answered.</p>
+</aside>
+</div>
+  </div>
+</section>
+<section class="band" id="c-questions">
+  <div class="page-wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--ink-2)">Questions</p>
+      <h2>Before you start.</h2>
+    </div>
+    <div style="max-width:56rem;border-top:1px solid var(--rule-strong)">
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">What is a software handover checklist?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">It is the list of things a new owner needs to run a system without the person who built it: where the code and the data live, how a change is released, how a failure is noticed, and how a release is undone. This check asks ten of those questions, two for each of five properties — Measured, Guarded, Bounded, Auditable and Owned — and names the one that is missing.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">How do I check the bus factor of a system?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">The bus factor is the number of people who would have to disappear before nobody can run the system. Questions 2, 3 and 8 test it directly: who has a named account in production, who can deploy a change, and who else has changed the system in the last six months. Count the people, not the passwords.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">Is this a technical due diligence checklist?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">It is the short one. A technical due diligence checklist for a codebase or a vendor covers the repository, the schema, the queue, the accounts and the contract. This page is ten questions you can answer in two minutes, and it returns one missing property and one question to ask first. Arnavia's review reads the repository, the schema and the queue themselves.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">Does the check read my code, or store my answers?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">No. The ten answers are scored in the browser; nothing is sent, stored or logged. The check does not read the repository, the tests or the accounts. It scores what you say about them, and it says so on every result.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><nav aria-label="Footer"><ul class="site-menu site-menu--footer" style="width:auto;flex-wrap:wrap!important"><li><a href="/services">Services</a></li><li><a href="/applied-ai">Applied AI</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul></nav><p class="site-footer__text">© 2026 Arnavia — an AI-forward software studio. The binary way. ABN 35 910 404 693.</p></footer>
+</section>
+
+<!-- STATE: error -->
+<div class="state-bar"><b>Design C · The ledger</b><span>State 2 of 3 — error — question 3 unanswered</span></div>
+<section class="page" id="c-error">
+<header class="site-header site-header--sticky"><a class="site-id" href="/"><span>Arnavia</span></a><details class="site-menu-disclosure" open><summary class="site-menu-toggle"><span class="site-menu-toggle__bars" aria-hidden="true"></span><span class="site-menu-toggle__text">Menu</span></summary><nav aria-label="Main"><ul class="site-menu"><li><a href="/services">Services</a></li><li><a href="/applied-ai">Applied AI</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/tools/handover-check" aria-current="page">Handover check</a></li><li><a href="/contact">Contact</a></li></ul></nav></details></header>
+<main>
+<section class="band hero">
+  <div class="page-wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow" style="color:var(--ink-2)">Free tool · Handover risk check</p>
+        <h1 class="display" style="max-width:30ch">Software handover checklist: the bus factor, and a technical due diligence checklist.</h1>
+      </div>
+      <div>
+        <p class="lede">Ten questions about who can change your system if the person who built it leaves. Each answer scores one of five properties — Measured, Guarded, Bounded, Auditable, Owned. Submit and see which property is missing, the one question to ask first, and a plain-text summary you can copy. No login, no email, nothing stored.</p>
+        <p class="note" style="color:var(--ink-2);max-width:none;margin-top:1.2rem">Start from an example: <a href="/tools/handover-check?a=0000100000">A one-person system</a> · <a href="/tools/handover-check?a=2222222222">A just-handovered system</a> · <a href="/tools/handover-check?a=1221222202">An inherited codebase</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="cx-check">
+  <div class="page-wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--ink-2)">The ledger</p>
+      <h2>Ten entries, scored as you go.</h2>
+      <p class="section-head__note" style="color:var(--ink-2)">Scoring: each answer scores 2, 1 or 0, and each property is its two questions added out of four. The property with the lowest score is the missing property; a tie goes to the first in the order Measured, Guarded, Bounded, Auditable, Owned. Ask first is the first question in that property you did not answer with the strongest option.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(22rem,calc(50% - 1.5rem))),1fr));gap:clamp(1.6rem,4vw,3rem);align-items:start">
+    <form style="min-width:0" method="get" action="/tools/handover-check" novalidate aria-label="Handover risk check">
+<p role="alert" id="cx-err-q3" style="margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));font-size:.92rem;font-weight:600;color:var(--ink)">Question 3 is unanswered: A change can be released to production by someone who did not write it, following written steps, from a machine that is not the builder's laptop.</p>
+<fieldset id="cx-q1" aria-labelledby="cx-q1-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">01</span><span>Auditable</span></span><span id="cx-q1-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">How the system works — services, data, jobs and third-party accounts — is written down in the repository.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written down, and someone else has followed it</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="1" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Notes exist, but only the builder has used them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>In the builder's head</span></label></div></fieldset>
+<fieldset id="cx-q2" aria-labelledby="cx-q2-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">02</span><span>Guarded</span></span><span id="cx-q2-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">Someone other than the builder can sign in to production — repository, hosting, database, third-party consoles — with their own named account.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — named accounts, and access can be revoked</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only through the builder's account or a shared password</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only the builder can get in</span></label></div></fieldset>
+<fieldset id="cx-q3" aria-invalid="true" aria-describedby="cx-err-q3" aria-labelledby="cx-q3-q" style="border:1px solid var(--accent);border-radius:14px;padding:.9rem .85rem .8rem;margin:0 0 .5rem;background:color-mix(in srgb,var(--accent) 6%,var(--surface));min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">03</span><span>Bounded</span></span><span id="cx-q3-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">A change can be released to production by someone who did not write it, following written steps, from a machine that is not the builder's laptop.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — written steps, used by someone else</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Steps exist but only the builder has run them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only the builder can deploy</span></label></div></fieldset>
+<fieldset id="cx-q4" aria-labelledby="cx-q4-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">04</span><span>Measured</span></span><span id="cx-q4-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">Something checks that a change did not break the system before it is released: tests, an evaluation set or a rehearsed procedure.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — automatic, on every change</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="1" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Some checks, run by hand</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>No check; a customer would tell us</span></label></div></fieldset>
+<fieldset id="cx-q5" aria-labelledby="cx-q5-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">05</span><span>Owned</span></span><span id="cx-q5-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">You can take a copy of the production data — the database and the uploaded files — without going through the builder, and you know where it lives.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — we can take a copy ourselves</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>The data is ours, but only the builder has exported it</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>No copy, or we would not know how</span></label></div></fieldset>
+<fieldset id="cx-q6" aria-labelledby="cx-q6-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">06</span><span>Guarded</span></span><span id="cx-q6-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">When the system fails, someone other than the builder is alerted, and knows the first two things to check.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — an alert reaches a named person, with a plan</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Alerts exist, but only the builder acts on them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>The builder finds out, or a customer tells us</span></label></div></fieldset>
+<fieldset id="cx-q7" aria-labelledby="cx-q7-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">07</span><span>Owned</span></span><span id="cx-q7-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">The domain, the hosting account, the repository and the third-party services are registered in your name, and you hold the credentials.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — all in our name; we hold the credentials</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Some in our name, some in the builder's</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>All in the builder's name</span></label></div></fieldset>
+<fieldset id="cx-q8" aria-labelledby="cx-q8-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">08</span><span>Bounded</span></span><span id="cx-q8-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">More than one person has changed the system in the last six months.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — two or more people have released changes</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Someone else could, but has not</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>One person has done everything</span></label></div></fieldset>
+<fieldset id="cx-q9" aria-labelledby="cx-q9-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">09</span><span>Auditable</span></span><span id="cx-q9-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">There is a written runbook for the common failures — the queue backing up, a failed deploy, an expired certificate or key.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written, and it has been used</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written, never used</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="0" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Nothing written</span></label></div></fieldset>
+<fieldset id="cx-q10" aria-labelledby="cx-q10-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">10</span><span>Measured</span></span><span id="cx-q10-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">A release can be rolled back to the previous version by someone other than the builder, and it has been tried.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — tried, and written down</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Possible, never tried</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>A bad release would be fixed forward</span></label></div></fieldset>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;border-top:1px solid var(--rule-strong);padding-top:1.1rem;margin-top:0"><button type="submit" class="btn">Show the missing property</button><p class="note" style="color:var(--ink-2);margin:0">Nothing you choose is sent or stored.</p></div>
+</form>
+<aside class="form-card" style="min-width:0" aria-live="polite">
+<p class="eyebrow" style="color:var(--ink-2);margin:0 0 .35rem">Your ledger</p>
+<p class="note" style="color:var(--ink-2);margin:0 0 .7rem">Five properties, two answers each. The scores fill in as you answer.</p>
+<ul style="list-style:none;margin:0 0 1rem;padding:0"><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Measured</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">3 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">You can tell whether the system works, and get back to a version that did.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Guarded</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">4 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">Access is held by named people, and a failure reaches someone who knows what to do.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Bounded</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">2 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">A change goes out by written steps, and more than one person can make one.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Auditable</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">1 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">What the system is, and what was done to it, can be read from records.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Owned</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">4 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">The domain, the accounts and the data are in your name, and you can take them.</p></li></ul>
+<p class="note" style="color:var(--ink-2);margin:0">9 of 10 answered. The summary is shown when all ten are answered.</p>
+</aside>
+</div>
+  </div>
+</section>
+<section class="band" id="c-questions">
+  <div class="page-wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--ink-2)">Questions</p>
+      <h2>Before you start.</h2>
+    </div>
+    <div style="max-width:56rem;border-top:1px solid var(--rule-strong)">
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">What is a software handover checklist?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">It is the list of things a new owner needs to run a system without the person who built it: where the code and the data live, how a change is released, how a failure is noticed, and how a release is undone. This check asks ten of those questions, two for each of five properties — Measured, Guarded, Bounded, Auditable and Owned — and names the one that is missing.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">How do I check the bus factor of a system?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">The bus factor is the number of people who would have to disappear before nobody can run the system. Questions 2, 3 and 8 test it directly: who has a named account in production, who can deploy a change, and who else has changed the system in the last six months. Count the people, not the passwords.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">Is this a technical due diligence checklist?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">It is the short one. A technical due diligence checklist for a codebase or a vendor covers the repository, the schema, the queue, the accounts and the contract. This page is ten questions you can answer in two minutes, and it returns one missing property and one question to ask first. Arnavia's review reads the repository, the schema and the queue themselves.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">Does the check read my code, or store my answers?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">No. The ten answers are scored in the browser; nothing is sent, stored or logged. The check does not read the repository, the tests or the accounts. It scores what you say about them, and it says so on every result.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><nav aria-label="Footer"><ul class="site-menu site-menu--footer" style="width:auto;flex-wrap:wrap!important"><li><a href="/services">Services</a></li><li><a href="/applied-ai">Applied AI</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul></nav><p class="site-footer__text">© 2026 Arnavia — an AI-forward software studio. The binary way. ABN 35 910 404 693.</p></footer>
+</section>
+
+<!-- STATE: result -->
+<div class="state-bar"><b>Design C · The ledger</b><span>State 3 of 3 — result — inherited codebase example</span></div>
+<section class="page" id="c-result">
+<header class="site-header site-header--sticky"><a class="site-id" href="/"><span>Arnavia</span></a><details class="site-menu-disclosure" open><summary class="site-menu-toggle"><span class="site-menu-toggle__bars" aria-hidden="true"></span><span class="site-menu-toggle__text">Menu</span></summary><nav aria-label="Main"><ul class="site-menu"><li><a href="/services">Services</a></li><li><a href="/applied-ai">Applied AI</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/tools/handover-check" aria-current="page">Handover check</a></li><li><a href="/contact">Contact</a></li></ul></nav></details></header>
+<main>
+<section class="band hero">
+  <div class="page-wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow" style="color:var(--ink-2)">Free tool · Handover risk check</p>
+        <h1 class="display" style="max-width:30ch">Software handover checklist: the bus factor, and a technical due diligence checklist.</h1>
+      </div>
+      <div>
+        <p class="lede">Ten questions about who can change your system if the person who built it leaves. Each answer scores one of five properties — Measured, Guarded, Bounded, Auditable, Owned. Submit and see which property is missing, the one question to ask first, and a plain-text summary you can copy. No login, no email, nothing stored.</p>
+        <p class="note" style="color:var(--ink-2);max-width:none;margin-top:1.2rem">Start from an example: <a href="/tools/handover-check?a=0000100000">A one-person system</a> · <a href="/tools/handover-check?a=2222222222">A just-handovered system</a> · <a href="/tools/handover-check?a=1221222202">An inherited codebase</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="cr-check">
+  <div class="page-wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--ink-2)">The ledger</p>
+      <h2>Ten entries, scored as you go.</h2>
+      <p class="section-head__note" style="color:var(--ink-2)">Scoring: each answer scores 2, 1 or 0, and each property is its two questions added out of four. The property with the lowest score is the missing property; a tie goes to the first in the order Measured, Guarded, Bounded, Auditable, Owned. Ask first is the first question in that property you did not answer with the strongest option.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(22rem,calc(50% - 1.5rem))),1fr));gap:clamp(1.6rem,4vw,3rem);align-items:start">
+    <form style="min-width:0" method="get" action="/tools/handover-check" novalidate aria-label="Handover risk check">
+<fieldset id="cr-q1" aria-labelledby="cr-q1-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">01</span><span>Auditable</span></span><span id="cr-q1-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">How the system works — services, data, jobs and third-party accounts — is written down in the repository.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written down, and someone else has followed it</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="1" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Notes exist, but only the builder has used them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q1" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>In the builder's head</span></label></div></fieldset>
+<fieldset id="cr-q2" aria-labelledby="cr-q2-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">02</span><span>Guarded</span></span><span id="cr-q2-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">Someone other than the builder can sign in to production — repository, hosting, database, third-party consoles — with their own named account.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — named accounts, and access can be revoked</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only through the builder's account or a shared password</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q2" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only the builder can get in</span></label></div></fieldset>
+<fieldset id="cr-q3" aria-labelledby="cr-q3-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">03</span><span>Bounded</span></span><span id="cr-q3-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">A change can be released to production by someone who did not write it, following written steps, from a machine that is not the builder's laptop.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — written steps, used by someone else</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Steps exist but only the builder has run them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q3" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Only the builder can deploy</span></label></div></fieldset>
+<fieldset id="cr-q4" aria-labelledby="cr-q4-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">04</span><span>Measured</span></span><span id="cr-q4-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">Something checks that a change did not break the system before it is released: tests, an evaluation set or a rehearsed procedure.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — automatic, on every change</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="1" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Some checks, run by hand</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q4" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>No check; a customer would tell us</span></label></div></fieldset>
+<fieldset id="cr-q5" aria-labelledby="cr-q5-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">05</span><span>Owned</span></span><span id="cr-q5-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">You can take a copy of the production data — the database and the uploaded files — without going through the builder, and you know where it lives.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — we can take a copy ourselves</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>The data is ours, but only the builder has exported it</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q5" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>No copy, or we would not know how</span></label></div></fieldset>
+<fieldset id="cr-q6" aria-labelledby="cr-q6-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">06</span><span>Guarded</span></span><span id="cr-q6-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">When the system fails, someone other than the builder is alerted, and knows the first two things to check.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — an alert reaches a named person, with a plan</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Alerts exist, but only the builder acts on them</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q6" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>The builder finds out, or a customer tells us</span></label></div></fieldset>
+<fieldset id="cr-q7" aria-labelledby="cr-q7-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">07</span><span>Owned</span></span><span id="cr-q7-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">The domain, the hosting account, the repository and the third-party services are registered in your name, and you hold the credentials.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — all in our name; we hold the credentials</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Some in our name, some in the builder's</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q7" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>All in the builder's name</span></label></div></fieldset>
+<fieldset id="cr-q8" aria-labelledby="cr-q8-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">08</span><span>Bounded</span></span><span id="cr-q8-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">More than one person has changed the system in the last six months.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — two or more people have released changes</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Someone else could, but has not</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q8" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>One person has done everything</span></label></div></fieldset>
+<fieldset id="cr-q9" aria-labelledby="cr-q9-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">09</span><span>Auditable</span></span><span id="cr-q9-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">There is a written runbook for the common failures — the queue backing up, a failed deploy, an expired certificate or key.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="2" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written, and it has been used</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Written, never used</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q9" value="0" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Nothing written</span></label></div></fieldset>
+<fieldset id="cr-q10" aria-labelledby="cr-q10-q" style="border:0;border-top:1px solid var(--rule-strong);padding:.95rem 0 1rem;margin:0;min-width:0"><div><span style="display:flex;justify-content:space-between;align-items:baseline;gap:.55rem;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600"><span style="color:var(--ink)">10</span><span>Measured</span></span><span id="cr-q10-q" style="display:block;margin-top:.28rem;font-family:var(--font-sans);font-size:.95rem;font-weight:700;line-height:1.42;color:var(--ink)">A release can be rolled back to the previous version by someone other than the builder, and it has been tried.</span></div><div style="display:grid;gap:.35rem;margin-top:.6rem"><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="2" checked style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Yes — tried, and written down</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="1" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>Possible, never tried</span></label><label style="display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.5rem .6rem;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);cursor:pointer;font-size:.82rem;line-height:1.38;color:var(--ink-2)"><input type="radio" name="q10" value="0" style="width:.95rem;height:.95rem;margin:.12rem 0 0;accent-color:var(--accent);flex:none"><span>A bad release would be fixed forward</span></label></div></fieldset>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;border-top:1px solid var(--rule-strong);padding-top:1.1rem;margin-top:0"><button type="submit" class="btn">Show the missing property</button><p class="note" style="color:var(--ink-2);margin:0">Nothing you choose is sent or stored.</p></div>
+</form>
+<aside class="form-card" style="min-width:0" aria-live="polite">
+<p class="eyebrow" style="color:var(--ink-2);margin:0 0 .35rem">Result · Handover risk check</p>
+<h2 class="display--sm" style="max-width:none;margin-bottom:.75rem;font-size:clamp(1.5rem,1.15rem + 1.1vw,1.9rem);line-height:1.12;letter-spacing:-.03em">The missing property is Auditable.</h2>
+<p class="lede">Auditable: what the system is, and what was done to it, can be read from records.</p>
+<div style="border-left:3px solid var(--accent);padding-left:1rem;margin:1.1rem 0 1.2rem"><p class="eyebrow" style="color:var(--ink-2);margin:0 0 .35rem">Ask first</p><p class="lede" style="margin:0;max-width:46ch">Where is the document that explains how the system fits together, and who other than its author has read it?</p></div>
+<ul style="list-style:none;margin:0 0 1rem;padding:0"><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Measured</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">3 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">You can tell whether the system works, and get back to a version that did.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Guarded</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">4 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">Access is held by named people, and a failure reaches someone who knows what to do.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Bounded</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">4 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">A change goes out by written steps, and more than one person can make one.</p></li><li style="padding:.6rem 0 .6rem .75rem;border-bottom:1px solid var(--rule);border-left:3px solid var(--accent)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="color:var(--ink);font-weight:600">Auditable</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">1 of 4 · missing</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">What the system is, and what was done to it, can be read from records.</p></li><li style="padding:.6rem 0;border-bottom:1px solid var(--rule)"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:.8rem"><span style="font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600">Owned</span><span style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted)">4 of 4</span></div><p style="margin:.15rem 0 0;font-size:.82rem;line-height:1.45;color:var(--muted)">The domain, the accounts and the data are in your name, and you can take them.</p></li></ul>
+<div style="margin-top:1.5rem">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.6rem 1rem;margin-bottom:.7rem"><div><p class="eyebrow" style="color:var(--ink-2);margin:0 0 .25rem">Summary</p><p class="note" style="color:var(--ink-2);margin:0">Plain text. Copy it into a document, an email or a ticket.</p></div><button type="button" class="btn btn--ghost" style="cursor:pointer">Copy the summary</button></div>
+<pre id="cr-summary" style="margin:0;padding:1rem 1.1rem;background:var(--surface);border:1px solid var(--rule-strong);border-left:3px solid var(--accent);border-radius:14px;font-family:var(--font-mono);font-size:.76rem;line-height:1.65;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere">Handover risk check
+
+Missing property: Auditable
+Auditable: what the system is, and what was done to it, can be read from records.
+
+Ask first: Where is the document that explains how the system fits together, and who other than its author has read it?
+
+Answers
+1. Documentation — Partly
+2. Access — Yes
+3. Deployment — Yes
+4. Tests — Partly
+5. Data — Yes
+6. Incident response — Yes
+7. Domain and accounts — Yes
+8. Second maintainer — Yes
+9. Runbook — No
+10. Rollback — Yes
+
+This check scored ten answers. It did not read the repository, the tests or the accounts.</pre>
+</div>
+<p class="note" style="color:var(--ink-2)">This check scored ten answers. It did not read the repository, the tests or the accounts.</p>
+<div class="actions"><a class="btn" href="/contact">Tell us what is stuck — a real answer within one business day</a></div>
+</aside>
+</div>
+  </div>
+</section>
+<section class="band" id="c-questions">
+  <div class="page-wrap">
+    <div class="section-head">
+      <p class="eyebrow" style="color:var(--ink-2)">Questions</p>
+      <h2>Before you start.</h2>
+    </div>
+    <div style="max-width:56rem;border-top:1px solid var(--rule-strong)">
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">What is a software handover checklist?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">It is the list of things a new owner needs to run a system without the person who built it: where the code and the data live, how a change is released, how a failure is noticed, and how a release is undone. This check asks ten of those questions, two for each of five properties — Measured, Guarded, Bounded, Auditable and Owned — and names the one that is missing.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">How do I check the bus factor of a system?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">The bus factor is the number of people who would have to disappear before nobody can run the system. Questions 2, 3 and 8 test it directly: who has a named account in production, who can deploy a change, and who else has changed the system in the last six months. Count the people, not the passwords.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">Is this a technical due diligence checklist?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">It is the short one. A technical due diligence checklist for a codebase or a vendor covers the repository, the schema, the queue, the accounts and the contract. This page is ten questions you can answer in two minutes, and it returns one missing property and one question to ask first. Arnavia's review reads the repository, the schema and the queue themselves.</p></details>
+    <details style="border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:.95rem 0;font-weight:700;color:var(--ink);font-size:1rem">Does the check read my code, or store my answers?</summary><p style="padding:0 0 1.05rem;color:var(--ink-2)">No. The ten answers are scored in the browser; nothing is sent, stored or logged. The check does not read the repository, the tests or the accounts. It scores what you say about them, and it says so on every result.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><nav aria-label="Footer"><ul class="site-menu site-menu--footer" style="width:auto;flex-wrap:wrap!important"><li><a href="/services">Services</a></li><li><a href="/applied-ai">Applied AI</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul></nav><p class="site-footer__text">© 2026 Arnavia — an AI-forward software studio. The binary way. ABN 35 910 404 693.</p></footer>
+</section>
+
+<script>
+/* Mockup only: mirrors the site's own /_js/nav.js — the server ships the menu <details open>, the script closes it on a phone (max-width: 46rem). */
+(function(){var q=window.matchMedia('(max-width:46rem)');var d=document.querySelectorAll('details.site-menu-disclosure');for(var i=0;i<d.length;i++){if(q.matches)d[i].removeAttribute('open');else d[i].setAttribute('open','');}})();
+</script>
+</body>
+</html>

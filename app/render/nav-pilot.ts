@@ -118,10 +118,20 @@ export const NAV_PILOT_JS = String.raw`(function () {
     var list = root.querySelectorAll('script');
     for (var i = 0; i < list.length; i += 1) {
       var old = list[i];
-      if (old.src) continue;
+      // Both kinds: an inline script is re-created with its text (re-stamped with the nonce), and
+      // an external script element with a src is re-created carrying the same src so the browser
+      // fetches it (from cache; ETag revalidation) and runs it. A node injected through
+      // innerHTML never executes, so without this a tool page reached from the menu arrives with
+      // a dead form.
       var s = document.createElement('script');
       if (nonce) s.setAttribute('nonce', nonce);
-      s.textContent = old.textContent;
+      if (old.src) {
+        s.src = old.getAttribute('src') || old.src;
+        if (old.defer) s.defer = true;
+        if (old.async) s.async = true;
+      } else {
+        s.textContent = old.textContent;
+      }
       old.parentNode.replaceChild(s, old);
     }
   }
